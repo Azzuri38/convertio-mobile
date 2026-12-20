@@ -61,13 +61,8 @@ with TemporaryDirectory() as tmp,sync_playwright() as pw:
   assert min(pix.pixel(round(x*pix.width),round(y*pix.height)+dy)[0] for dy in range(-2,3))<120
  print('sign ok')
  assert p.locator('[data-tool=edit]').count()==0
- open_tool('extract')
- p.click('#include')
- p.select_option('#jump','2')
- p.click('#include')
- extracted=export('extract.pdf')
- assert [page.get_text().strip() for page in extracted]==['Page 1','Page 3']
- print('extract ok')
+ assert p.locator('[data-tool]').evaluate_all('els=>els.map(e=>e.dataset.tool)')==['images','sign','merge','shrink']
+ assert len(signed)==4
  p.once('dialog',lambda dialog:dialog.accept())
  p.click('#closeSource')
  assert not p.is_visible('#work')

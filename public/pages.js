@@ -1,13 +1,8 @@
 const $ = id=>document.getElementById(id)
-const modes = {
-  sign:['Signer un PDF','Dessinez puis déplacez votre signature sur la page.','Enregistrer le PDF signé','signé'],
-  extract:['Extraire des pages','Sélectionnez les pages à copier dans un nouveau PDF.','Extraire','extrait']
-}
 const clamp = (x,max)=>Math.min(max,Math.max(0,x))
 
 export function workshop(offer){
-  let mode, source, doc, rows=[], pos=0, viewport, busy=false
-  const sessions=new Map()
+  let source, doc, rows=[], pos=0, viewport, busy=false
   const screen=$('pageCanvas'), stage=$('surface'), stamp=$('stamp'), status=$('workStatus')
   const go=$('exportPages'), jump=$('jump'), pad=$('pad'), ink=$('ink')
   const ctx=ink.getContext('2d')
@@ -19,19 +14,14 @@ export function workshop(offer){
   function controls(){
     $('older').disabled=pos===0
     $('newer').disabled=pos===rows.length-1
-    const selected=rows.filter(r=>r.selected)
     const signed=rows.filter(r=>r.mark)
-    $('include').textContent=current()?.selected?'✓ Retirer':'Sélectionner'
-    $('include').setAttribute('aria-pressed',String(!!current()?.selected))
-    $('allPages').textContent=selected.length===rows.length?'Tout retirer':'Tout choisir'
-    $('chosen').textContent=selected.length?'Pages retenues · '+selected.map(r=>r.num).join(', '):'Aucune page sélectionnée'
     $('erase').disabled=!current()?.mark
     $('resizeInk').hidden=!current()?.mark
     $('write').textContent=current()?.mark?'Refaire la signature':'Dessiner ma signature'
-    go.textContent=modes[mode][2]+(mode==='extract'?' ('+selected.length+')':'')
-    go.disabled=busy || !doc || (mode==='extract'&&!selected.length) || (mode==='sign'&&!signed.length)
+    go.textContent="Enregistrer le PDF signé"
+    go.disabled=busy || !doc || !signed.length
     jump.replaceChildren(...rows.map((r,i)=>new Option('Page '+(i+1)+' / '+rows.length+
-      (r.selected||r.mark?' ✓':''),i)))
+      (r.mark?' ✓':''),i)))
     jump.value=pos
   }
 
@@ -67,7 +57,6 @@ export function workshop(offer){
   function releaseSource(){
     doc?.destroy()
     doc=source=null
-    sessions.clear()
     rows=[]
     viewport=null
     pos=0
@@ -81,7 +70,7 @@ export function workshop(offer){
     controls()
   }
   $('closeSource').onclick=()=>{
-    if(confirm('Fermer ce PDF dans les deux outils et effacer les modifications non exportées ?')) releaseSource()
+    if(confirm('Fermer ce PDF et effacer les modifications non exportées ?')) releaseSource()
   }
   $('chooseDoc').onclick=()=>$('sourceDoc').click()
   $('sourceDoc').onchange=async e=>{
@@ -104,7 +93,7 @@ export function workshop(offer){
       pos=0
       $('work').hidden=false
       $('chooseDoc').textContent=file.name+' · Changer'
-      $('docName').value=file.name.replace(/\.pdf$/i,'')+' - '+modes[mode][3]
+      $('docName').value=file.name.replace(/\.pdf$/i,'')+' - '+"signé"
       await display()
     } catch {
       task?.destroy()
@@ -117,12 +106,6 @@ export function workshop(offer){
   jump.onchange=()=>move(Number(jump.value))
   $('older').onclick=()=>move(pos-1)
   $('newer').onclick=()=>move(pos+1)
-  $('include').onclick=()=>{current().selected=!current().selected;controls()}
-  $('allPages').onclick=()=>{
-    const select=rows.some(r=>!r.selected)
-    rows.forEach(r=>r.selected=select)
-    controls()
-  }
 
   function clear(){
     ctx.clearRect(0,0,ink.width,ink.height)
@@ -191,7 +174,7 @@ export function workshop(offer){
   go.onclick=()=>{
     lock(true)
     go.textContent='Création du PDF…'
-    const plan=rows.filter(r=>mode!=='extract'||r.selected).map(({num,mark})=>({num,mark:mark&&{src:mark.src,...mark.draw}}))
+    const plan=rows.map(({num,mark})=>({num,mark:mark&&{src:mark.src,...mark.draw}}))
     let worker
     function finish(message){
       worker?.terminate()
@@ -217,21 +200,8 @@ export function workshop(offer){
   return {
     active:()=>busy||!!source,
     open(next){
-      $('workshop').hidden=!modes[next]
-      if(!modes[next]) return
-      if(doc) sessions.set(mode,{rows,pos,name:$('docName').value})
-      mode=next
-      $('pageTool').textContent=modes[mode][0]
-      $('pageHelp').textContent=modes[mode][1]
-      $('inkTools').hidden=mode!=='sign'
-      $('selectionTools').hidden=mode!=='extract'
-      if(doc){
-        const saved=sessions.get(mode)
-        rows=saved?.rows ?? Array.from({length:doc.numPages},(_,i)=>({num:i+1}))
-        pos=saved?.pos ?? 0
-        $('docName').value=saved?.name ?? source.name.replace(/\.pdf$/i,'')+' - '+modes[mode][3]
-        display()
-      } else controls()
+      $('workshop').hidden=next!=='sign'
+      if(next==='sign') controls()
     }
   }
 }

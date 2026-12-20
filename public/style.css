@@ -151,7 +151,7 @@ button:disabled{opacity:.55}
 #home .pair strong{font-size:clamp(15px,4.6vw,21px)}
 #home .pair span{font-size:clamp(12px,3.4vw,14px)}
 #home .pair i{margin-bottom:6px}
-#home .pair section:first-child{grid-column:1/-1;background-color:#408aff33}
+#home .pair section:first-child{background-color:#408aff33}
 #workshop section{padding:14px}
 #chooseDoc{width:100%;padding:6px 12px;overflow-wrap:anywhere}
 .line,#resizeInk{display:flex;align-items:center;justify-content:center;gap:7px;margin:12px auto}
@@ -164,8 +164,8 @@ button:disabled{opacity:.55}
 #ink{width:100%;background:white;border-radius:14px;touch-action:none}
 #write{flex:4}
 #scaleInk{width:70%;accent-color:#69aaff}
-#placeInk,#include[aria-pressed=true]{background:#1769eb}
-#chosen,#workStatus{margin:12px 0;color:#c3dfff;overflow-wrap:anywhere}
+#placeInk{background:#1769eb}
+#workStatus{margin:12px 0;color:#c3dfff;overflow-wrap:anywhere}
 #workshop .fine{font-size:13px}
 #operations:disabled #stamp{pointer-events:none}
 #closeSource{margin:auto;border:0;background:transparent;font-size:14px;color:var(--blue)}
