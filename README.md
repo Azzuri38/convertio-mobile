@@ -44,3 +44,7 @@ Le test utilise un [exemple HEIC d’iPhone 13 Pro Max](https://github.com/ianar
 Validé sous Chromium en vue mobile 390 × 844 avec réseau coupé après installation du service worker et rechargement. Import PNG et JPEG, suppression, déplacement, rotation horaire, EXIF 6, nom du téléchargement, ouverture et contrôle des couleurs et dimensions A4 avec PyMuPDF. Second export de 15 pages en Haute avec répétition d’un JPEG de 12 Mpx. Rendu des trois premières pages aussi inspecté avec Poppler.
 
 À vérifier sur iPhone réel en Safari et en mode installé : installation, redémarrage en mode avion, Photos, Fichiers, caméra, HEIC natif et orientation, partage, enregistrement et limites mémoire avec un lot varié de photos pleine résolution. Le test Linux ne mesure pas la fluidité sur iOS.
+
+## Mettre à jour
+
+Avec Internet, toucher **Mettre à jour** en haut de Convertio. La nouvelle version se charge automatiquement si le document est vide et les réglages inchangés. Sinon, terminer et enregistrer le PDF, puis fermer et rouvrir l’application. Pour obtenir le bouton depuis une ancienne version, ouvrir l’app en ligne, attendre quelques secondes, fermer toutes les fenêtres de Convertio et la rouvrir.

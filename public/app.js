@@ -2,6 +2,7 @@ import {draw} from './draw.js'
 import {documentPDF} from './pdf.js'
 const $ = s=>document.querySelector(s)
 const icons = {
+  refresh:'M20 10a8 8 0 0 0-14-4L3 9m0-5v5h5 M4 14a8 8 0 0 0 14 4l3-3m0 5v-5h-5',
   arrow:'M4 12h16m-7-7 7 7-7 7',
   quality:'M3 7h3m4 0h11M3 17h11m4 0h3 M10 7a2 2 0 1 1-4 0 2 2 0 1 1 4 0 M18 17a2 2 0 1 1-4 0 2 2 0 1 1 4 0',
   done:'M5 12l5 5L20 6',
@@ -149,6 +150,75 @@ $('#create').onclick = async ()=>{
   }
   dialog.showModal()
 }
-if('serviceWorker' in navigator) navigator.serviceWorker.register('./sw.js').catch(()=>{
-  $('#error').textContent = 'Mode hors ligne indisponible. Ouvrez cette page en HTTPS.'
-})
+
+const update = $('#update')
+const notice = $('#notice')
+const sw = navigator.serviceWorker
+const initialController = sw?.controller
+let pendingReload = false
+
+function applyUpdate(){
+  pendingReload = true
+  if(items.length || $('#editor').disabled || $('#filename').value !== 'Document' || !$('[value="1"]').checked){
+    notice.textContent = 'Mise à jour prête. Terminez votre PDF puis fermez et rouvrez Convertio.'
+    return
+  }
+  location.reload()
+}
+
+function waitForActivation(worker){
+  return new Promise((resolve,reject)=>{
+    const timer = setTimeout(()=>finish(false),30000)
+    function finish(ok){
+      clearTimeout(timer)
+      worker.removeEventListener('statechange',check)
+      if(ok) resolve()
+      else reject(new Error('Installation interrompue'))
+    }
+    function check(){
+      if(worker.state==='installed') worker.postMessage('activate')
+      if(worker.state==='activated') finish(true)
+      if(worker.state==='redundant') finish(false)
+    }
+    worker.addEventListener('statechange',check)
+    check()
+  })
+}
+
+if(sw){
+  sw.addEventListener('controllerchange',()=>{
+    if(initialController && sw.controller !== initialController && !update.disabled) applyUpdate()
+  })
+  const registration = sw.register('./sw.js',{updateViaCache:'none'}).catch(()=>{
+    notice.textContent = 'Installation impossible. Vérifiez votre connexion et rechargez la page.'
+  })
+  update.onclick = async ()=>{
+    if(pendingReload) return applyUpdate()
+    update.disabled = true
+    notice.textContent = 'Recherche de mises à jour…'
+    try {
+      const reg = await registration
+      if(!reg) throw Error()
+      let worker = reg.waiting || reg.installing
+      if(!worker){
+        if(!navigator.onLine) throw Error()
+        const previous = reg.active
+        await reg.update()
+        worker = reg.waiting || reg.installing || (reg.active !== previous && reg.active)
+      }
+      if(worker){
+        await waitForActivation(worker)
+        applyUpdate()
+      } else {
+        notice.textContent = 'Convertio est à jour.'
+      }
+    } catch {
+      notice.textContent = navigator.onLine ? 'Mise à jour impossible. Réessayez dans un instant.' : 'Hors ligne. Reconnectez-vous pour vérifier les mises à jour.'
+    } finally {
+      update.disabled = false
+    }
+  }
+} else {
+  update.hidden = true
+  notice.textContent = 'Les mises à jour nécessitent un navigateur compatible et une connexion HTTPS.'
+}

@@ -62,3 +62,8 @@ form button{border:none;background:none;color:#c0cbdd}
 @media(max-height:790px){h1{margin-top:16px}p,#empty p{margin-bottom:13px}.art img{height:105px}.sources button{height:70px}.settings{padding:5px 16px 14px}}
 @media(min-width:740px){footer{position:static;background:none;padding:24px 0}#create{position:relative}#create i{right:22px}body{padding-bottom:32px}}
 @media(prefers-reduced-motion:reduce){button,a{transition:none}}
+#update{padding:0 12px;font-size:13px;gap:6px;border-radius:24px;color:#e3efff}
+#update svg{width:17px}
+#update:disabled{opacity:.65}
+#notice:not(:empty){text-align:center;font-size:14px;color:var(--blue);margin-top:14px}
+@media(max-width:420px){header{flex-wrap:wrap;gap:6px}header small{order:1;flex-basis:100%;border:none;background:none;justify-content:center;padding:0}#update{margin-left:auto}}
