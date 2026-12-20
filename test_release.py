@@ -16,12 +16,16 @@ with tempfile.TemporaryDirectory() as tmp,sync_playwright() as pw:
  p.goto('http://localhost:%d/'%srv.server_port)
  p.evaluate('navigator.serviceWorker.ready.then(()=>true)')
  p.reload()
+ assert p.locator("#splash").count()==0
+ assert p.locator("#home h1").evaluate("el=>getComputedStyle(el).animationName")=="none"
  p.emulate_media(color_scheme='dark')
  p.wait_for_selector('html[data-theme=dark]')
  p.click('#options')
  p.select_option('#theme','light')
  p.click('#save')
  p.reload()
+ assert p.locator("#splash").count()==0
+ assert p.locator("#home h1").evaluate("el=>getComputedStyle(el).animationName")=="none"
  p.wait_for_selector('html[data-theme=light]')
  assert not p.is_visible('#toolbar') and not p.is_visible('#meter')
  for w in [320,375,430]:

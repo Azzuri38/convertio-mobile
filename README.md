@@ -91,8 +91,8 @@ Lancer `python3 test_pages.py` dans les conditions indiquées plus haut. Test Ch
 
 Depuis la racine, lancer `python3 test_release.py` pour simuler une mise à jour sur un serveur temporaire et tester les thèmes, la progression et la remise à zéro. Le test `test_documents.py` vérifie également les limites de poids. Les essais Chromium ne remplacent pas une vérification sur Safari iPhone installé.
 
-## Forma 2.4.0
+## Forma 2.4.1
 
-Convertio devient Forma. L’adresse de lancement et le dépôt restent identiques. La préférence d’apparence existante est conservée. Le logo sans lettre représente deux feuilles translucides. L’animation de démarrage dans l’application respecte le réglage de réduction des animations.
+Convertio devient Forma. L’adresse de lancement et le dépôt restent identiques. La préférence d’apparence existante est conservée. Le logo sans lettre représente deux feuilles translucides. L’accueil apparaît directement, sans animation de démarrage.
 
 Sur iPhone, mettre à jour depuis les réglages. Si iOS conserve l’ancien nom ou l’ancienne icône sur l’écran d’accueil, enregistrer les documents en cours, puis ajouter Forma depuis Safari via Partager et Sur l’écran d’accueil. Vérifier la nouvelle icône avant de retirer l’ancienne.

@@ -437,6 +437,7 @@ function sizeOf(bytes){
 }
 const pages = workshop(offer,progress)
 function navigate(next){
+  document.querySelector("main").classList.add("navigated")
   pages.open(next)
   tool = next
   $('#home').hidden = tool!=='home'
