@@ -45,7 +45,7 @@ async function optimize(doc,level){
   }
 }
 
-self.onmessage = async ({data:{files,merge,level}})=>{
+self.onmessage = async ({data:{files,merge,level,plan}})=>{
   let name = ''
   try {
     let output = merge ? await PDFDocument.create() : null
@@ -58,7 +58,19 @@ self.onmessage = async ({data:{files,merge,level}})=>{
         postMessage({error:name+' contient un formulaire ou une signature. Utilisez une copie aplatie.'})
         return
       }
-      if(merge){
+      if(plan){
+        output = await PDFDocument.create()
+        const pages = await output.copyPages(doc,plan.map(row=>row.num-1))
+        for(const [index,page] of pages.entries()){
+          const {turn,mark} = plan[index]
+          if(turn) page.setRotation(PDFLib.degrees((page.getRotation().angle+turn)%360))
+          if(mark){
+            const {src,angle,...dimensions} = mark
+            page.drawImage(await output.embedPng(src),{...dimensions,rotate:PDFLib.degrees(angle)})
+          }
+          output.addPage(page)
+        }
+      } else if(merge){
         const pages = await output.copyPages(doc,doc.getPageIndices())
         for(const page of pages) output.addPage(page)
       } else {

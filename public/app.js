@@ -1,8 +1,12 @@
+import {workshop} from './pages.js'
 import {draw,encode} from './draw.js'
 import {documentPDF} from './pdf.js'
 const $ = s=>document.querySelector(s)
 document.querySelector("#installed").textContent = document.querySelector("#version").textContent
 const icons = {
+  pen:'M4 16L17 3l4 4-13 13-5 1z M14 6l4 4 M13 21h8',
+  edit:'M3 3h7v8H3z M14 3h7v8h-7z M3 15h7v6H3z M14 18h7m-3-3 3 3-3 3',
+  extract:'M5 10V3h14v7M12 7v11m-4-4 4 4 4-4M3 16v5h18v-5',
   merge:'M4 3h4v5l4 4 4-4V3h4 M12 12v9m-4-4 4 4 4-4',
   shrink:'M3 3l6 6M3 9h6V3m12 18-6-6m0 6v-6h6M3 21l6-6m-6 0h6v6M21 3l-6 6m6 0h-6V3',
   eye:'M2 12Q12 -3 22 12Q12 27 2 12 M15 12a3 3 0 1 1-6 0 3 3 0 1 1 6 0',
@@ -189,7 +193,7 @@ let pendingReload = false
 
 function applyUpdate(){
   pendingReload = true
-  if(jobs.merge.length || jobs.shrink.length || target || items.length || $('#editor').disabled || $('#filename').value !== 'Document' || !$('[value="1"]').checked){
+  if(pages.active() || jobs.merge.length || jobs.shrink.length || target || items.length || $('#editor').disabled || $('#filename').value !== 'Document' || !$('[value="1"]').checked){
     notice.textContent = 'Mise à jour prête. Terminez votre PDF puis fermez et rouvrez Convertio.'
     return
   }
@@ -401,7 +405,9 @@ function sizeOf(bytes){
   const mb = bytes>=1e6
   return (bytes/(mb?1e6:1000)).toLocaleString('fr',{maximumFractionDigits:2})+(mb?' Mo':' Ko')
 }
+const pages = workshop(offer)
 function navigate(next){
+  pages.open(next)
   tool = next
   $('#home').hidden = tool!=='home'
   $('#back').hidden = tool==='home'

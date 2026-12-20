@@ -3,20 +3,23 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#0a0e16">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; img-src 'self' blob:; connect-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; img-src 'self' blob:; connect-src 'self'; font-src 'self' blob: data:; object-src 'none'; base-uri 'none'; form-action 'none'">
 <title>Convertio · Outils PDF</title>
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="apple-touch-icon" href="180.png">
 <link rel="icon" href="192.png">
 <link rel="stylesheet" href="style.css">
 <body>
-<header><img src="192.png" width="36" alt=""><span>Convertio <span id="version">v2.1.0</span></span><small><i data-icon="lock"></i>100 % local</small><button id="options" aria-label="Réglages"><i data-icon="quality"></i></button></header>
+<header><img src="192.png" width="36" alt=""><span>Convertio <span id="version">v2.2.0</span></span><small><i data-icon="lock"></i>100 % local</small><button id="options" aria-label="Réglages"><i data-icon="quality"></i></button></header>
 <main>
 <div id="home">
 <h1>Vos outils PDF</h1>
 <p>Sur votre appareil, même hors ligne.</p>
-<section class="hero"><button data-tool="images"><img src="stack.svg" alt=""><strong>Images en PDF</strong><span>Créer un PDF à partir de photos</span><i data-icon="arrow"></i></button></section>
 <div class="pair">
+<section><button data-tool="images"><i data-icon="photo"></i><strong>Images en PDF</strong><span>Convertir des photos</span></button></section>
+<section><button data-tool="sign"><i data-icon="pen"></i><strong>Signer</strong><span>Signer au doigt</span></button></section>
+<section><button data-tool="edit"><i data-icon="edit"></i><strong>Modifier</strong><span>Organiser les pages</span></button></section>
+<section><button data-tool="extract"><i data-icon="extract"></i><strong>Extraire</strong><span>Isoler des pages</span></button></section>
 <section><button data-tool="merge"><i data-icon="merge"></i><strong>Fusionner</strong><span>Réunir plusieurs PDF</span></button></section>
 <section><button data-tool="shrink"><i data-icon="shrink"></i><strong>Compresser</strong><span>Alléger un PDF</span></button></section>
 </div></div>
@@ -71,7 +74,31 @@
 <p id="pdfError" role="alert"></p>
 <footer><button id="run" disabled aria-live="polite"></button></footer>
 </div>
-</main>
+<div id="workshop" hidden>
+<h1 id="pageTool"></h1><p id="pageHelp"></p>
+<fieldset id="operations">
+<section>
+<button id="chooseDoc"><i data-icon="folder"></i>Choisir un PDF</button>
+<input hidden id="sourceDoc" type="file" accept=".pdf,application/pdf">
+<div id="work" hidden>
+<button id="closeSource">Fermer le document</button>
+<div class="line"><button id="older" aria-label="Page précédente">‹</button><select aria-label="Page" id="jump"></select><button id="newer" aria-label="Page suivante">›</button></div>
+<div id="surface"><canvas id="pageCanvas"></canvas><img hidden id="stamp" draggable="false" alt="Signature à déplacer"></div>
+<div id="inkTools"><div class="line"><button id="write">Dessiner ma signature</button><button id="erase" aria-label="Retirer la signature"><i data-icon="remove"></i></button></div>
+<label id="resizeInk">Taille <input type="range" min="8" max="90" value="34" id="scaleInk"></label></div>
+<div class="line" id="pageActions">
+<button id="earlier" aria-label="Déplacer avant"><i data-icon="up"></i></button>
+<button id="later" aria-label="Déplacer après"><i data-icon="down"></i></button>
+<button id="clockwise" aria-label="Pivoter"><i data-icon="rotate"></i></button>
+<button id="discard" aria-label="Supprimer la page"><i data-icon="remove"></i></button>
+<button id="undoPage" aria-label="Annuler la modification">↶</button></div>
+<div id="selectionTools"><div class="line"><button id="include"></button><button id="allPages"></button></div><p id="chosen"></p></div>
+<div class="name"><label for="docName">Nom</label><input id="docName" maxlength="96"><span>.pdf</span></div>
+</div></section>
+</fieldset>
+<p id="workStatus" role="status"></p><p class="fine">PDF sans protection, formulaire ni signature numérique.</p>
+<footer><button id="exportPages" disabled></button></footer>
+</div></main>
 <dialog><i data-icon="done"></i><h2>Votre PDF est prêt</h2><p id="result"></p>
 <button id="share">Partager ou enregistrer</button>
 <a id="download">Télécharger le PDF</a>
@@ -98,6 +125,10 @@
 <dialog id="cropper"><h2>Recadrer</h2><p>Ajustez les quatre coins de la photo originale.</p>
 <div id="frame"><img alt="Photo originale" id="original"><div id="shade"></div><div id="selection"></div></div>
 <div class="tools"><button id="reset">Réinitialiser</button><button id="apply">Valider</button></div>
+<form method="dialog"><button>Annuler</button></form></dialog>
+<dialog id="pad"><h2>Votre signature</h2><p>Signez dans le cadre avec le doigt.</p>
+<canvas id="ink" width="960" height="360"></canvas>
+<div class="line"><button id="clearInk">Effacer</button><button id="placeInk" disabled>Placer</button></div>
 <form method="dialog"><button>Annuler</button></form></dialog>
 <script type="module" src="app.js"></script>
 </body></html>
