@@ -20,7 +20,20 @@ with tempfile.TemporaryDirectory() as tmp,sync_playwright() as pw:
  assert p.locator("#home h1").evaluate("el=>getComputedStyle(el).animationName")=="none"
  p.emulate_media(color_scheme='dark')
  p.wait_for_selector('html[data-theme=dark]')
+ def instant():
+  assert p.evaluate("""() => document.getAnimations().length === 0 &&
+    [...document.querySelectorAll('*')].every(el => {
+      const css = getComputedStyle(el)
+      return css.animationName === 'none' && css.transitionDuration === '0s'
+    })""")
+ instant()
+ for tool in ('images','sign','merge','shrink'):
+  p.click('[data-tool='+tool+']')
+  instant()
+  p.click('#back')
+  instant()
  p.click('#options')
+ instant()
  p.select_option('#theme','light')
  p.click('#save')
  p.reload()
