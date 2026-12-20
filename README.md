@@ -58,3 +58,15 @@ Avec Internet, toucher **Réglages** puis **Mettre à jour**. La nouvelle versio
 - Ouvrir les réglages en haut à droite pour accéder à **Mettre à jour**. Le poids cible ne persiste pas après rechargement.
 
 Avec les mêmes dépendances et serveur que ci-dessus, lancer `python3 test_v2.py`. Le test utilise des images générées localement. Il vérifie hors ligne dans Chromium les gestes tactiles simulés, le rendu après recadrage et rotation, un export sous 100 Ko et un avertissement pour une cible irréalisable. Les gestes et performances sur Safari iPhone restent à vérifier.
+
+## Convertio 2.1.0
+
+L’accueil propose trois outils. **Accueil** conserve les sélections pendant la session. Un rechargement les efface.
+
+- **Images en PDF** reprend les fonctions de la version 2.0. Le poids cible s’applique uniquement à cet outil.
+- **Fusionner** accepte au moins deux PDF. Utiliser les flèches pour régler l’ordre puis choisir le nom du fichier. Les dimensions et rotations propres à chaque page sont conservées. Les signets, liens internes et autres éléments interactifs ne sont pas garantis.
+- **Compresser** propose trois niveaux. Le traitement optimise la structure, compresse les flux bruts compatibles et réencode les JPEG RVB compatibles si le navigateur le permet. Le texte reste sélectionnable. La netteté des photos peut diminuer. Si le nouveau fichier n’est pas plus petit, l’application conserve l’original sans proposer une copie plus lourde.
+
+Les outils PDF utilisent une copie locale de pdf-lib 1.17.1 (licence MIT dans public/pdf-lib-LICENSE.md), chargée dans un worker. Aucune dépendance réseau à l’exécution après installation. Utiliser des PDF statiques sans protection, signatures ou formulaires. La mémoire disponible sur le téléphone limite la taille des documents.
+
+Exécuter `python3 test_documents.py` dans les mêmes conditions que les autres tests. Vérifications sous Chromium hors ligne avec PDF synthétiques, ordre de fusion, rotation, texte, taille, rendu et refus d’un fichier chiffré. Le partage et les limites mémoire sur Safari iPhone restent à vérifier.

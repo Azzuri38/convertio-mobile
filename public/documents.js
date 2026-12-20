@@ -1,0 +1,80 @@
+// Dedicated worker. PDF bytes never leave the device.
+importScripts('./pdf-lib.min.js')
+const {PDFDocument,PDFName,PDFRawStream} = PDFLib
+const key = PDFName.of
+
+async function optimize(doc,level){
+  const [limit,quality] = [[2400,.86],[1600,.7],[1100,.52]][level]
+  const streams = doc.context.enumerateIndirectObjects().filter(([,obj])=>obj instanceof PDFRawStream)
+  for(const [index,[ref,obj]] of streams.entries()){
+    if(index%20===0) postMessage({progress:Math.round(index/streams.length*100)+' %'})
+    const dict = obj.dict
+    const get = name=>dict.lookup(key(name))
+    const bytes = obj.contents
+    if(bytes.length<1024) continue
+    let bitmap, canvas
+    try {
+      if(!get('Filter') && !get('DecodeParms') && self.CompressionStream){
+        const stream = new Blob([bytes]).stream().pipeThrough(new CompressionStream('deflate'))
+        const encoded = new Uint8Array(await new Response(stream).arrayBuffer())
+        if(encoded.length+40<bytes.length){
+          const copy = dict.clone()
+          copy.set(key('Filter'),key('FlateDecode'))
+          doc.context.assign(ref,PDFRawStream.of(copy,encoded))
+        }
+      } else if(get('Filter')===key('DCTDecode') && get('Subtype')===key('Image') &&
+          isRGB(get('ColorSpace')) && !['Mask','SMask','Decode','DecodeParms','ImageMask'].some(get)){
+        bitmap = await createImageBitmap(new Blob([bytes],{type:'image/jpeg'}),{imageOrientation:'none'})
+        if(bitmap.width!==get('Width').asNumber() || bitmap.height!==get('Height').asNumber()) continue
+        const scale = Math.min(1,limit/Math.max(bitmap.width,bitmap.height))
+        canvas = new OffscreenCanvas(Math.max(1,Math.round(bitmap.width*scale)),Math.max(1,Math.round(bitmap.height*scale)))
+        canvas.getContext('2d').drawImage(bitmap,0,0,canvas.width,canvas.height)
+        const jpeg = await canvas.convertToBlob({type:'image/jpeg',quality})
+        if(jpeg.type==='image/jpeg' && jpeg.size<bytes.length){
+          const copy = dict.clone()
+          copy.set(key('Width'),doc.context.obj(canvas.width))
+          copy.set(key('Height'),doc.context.obj(canvas.height))
+          doc.context.assign(ref,PDFRawStream.of(copy,new Uint8Array(await jpeg.arrayBuffer())))
+        }
+      }
+    } catch { /* Unsupported codecs keep the original stream. */ }
+    finally {
+      bitmap?.close()
+      if(canvas) canvas.width = canvas.height = 0
+    }
+  }
+}
+
+self.onmessage = async ({data:{files,merge,level}})=>{
+  let name = ''
+  try {
+    let output = merge ? await PDFDocument.create() : null
+    for(const [i,file] of files.entries()){
+      name = file.name
+      postMessage({progress:(i+1)+' / '+files.length})
+      const doc = await PDFDocument.load(await file.arrayBuffer(),{updateMetadata:false})
+      if(!doc.getPageCount()) throw Error()
+      if(doc.catalog.has(key('AcroForm')) || doc.catalog.has(key('Perms'))){
+        postMessage({error:name+' contient un formulaire ou une signature. Utilisez une copie aplatie.'})
+        return
+      }
+      if(merge){
+        const pages = await output.copyPages(doc,doc.getPageIndices())
+        for(const page of pages) output.addPage(page)
+      } else {
+        output = doc
+        await optimize(doc,level)
+      }
+    }
+    const bytes = await output.save({useObjectStreams:true})
+    postMessage({bytes,pages:output.getPageCount()},[bytes.buffer])
+  } catch(e){
+    postMessage({error:name+(e.name==='EncryptedPDFError'||/encrypted/i.test(e.message)?' est protégé. Choisissez un PDF non chiffré.':' est illisible ou trop volumineux. Essayez un autre PDF.')})
+  }
+}
+
+function isRGB(space){
+  if(space===key('DeviceRGB')) return true
+  if(!(space instanceof PDFLib.PDFArray) || space.lookup(0)!==key('ICCBased')) return false
+  return space.lookup(1)?.dict?.lookup(key('N'))?.asNumber()===3
+}

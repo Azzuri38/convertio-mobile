@@ -17,6 +17,7 @@ with sync_playwright() as pw:
  p.evaluate('navigator.serviceWorker.ready.then(()=>true)')
  c.set_offline(True)
  p.reload()
+ p.click('[data-tool="images"]')
  p.screenshot(path='/tmp/ui.png')
  p.set_input_files('#files','/tmp/iphone.heic')
  p.wait_for_selector('#error:not(:empty)')

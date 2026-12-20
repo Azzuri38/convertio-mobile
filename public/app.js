@@ -3,6 +3,8 @@ import {documentPDF} from './pdf.js'
 const $ = s=>document.querySelector(s)
 document.querySelector("#installed").textContent = document.querySelector("#version").textContent
 const icons = {
+  merge:'M4 3h4v5l4 4 4-4V3h4 M12 12v9m-4-4 4 4 4-4',
+  shrink:'M3 3l6 6M3 9h6V3m12 18-6-6m0 6v-6h6M3 21l6-6m-6 0h6v6M21 3l-6 6m6 0h-6V3',
   eye:'M2 12Q12 -3 22 12Q12 27 2 12 M15 12a3 3 0 1 1-6 0 3 3 0 1 1 6 0',
   crop:'M6 2v16h16M2 6h16v16',
   grip:'M5 8h14M5 12h14M5 16h14',
@@ -135,7 +137,7 @@ document.querySelectorAll('[data-source]').forEach(button=>{
   const input = $('#'+button.dataset.source)
   button.onclick = ()=>input.click()
 })
-document.querySelectorAll('input[type=file]').forEach(input=>{
+document.querySelectorAll('#images input[type=file]').forEach(input=>{
   input.onchange = ()=>{
     const list = Array.from(input.files,file=>({file,turn:0}))
     input.value = ''
@@ -158,10 +160,13 @@ $('#create').onclick = async ()=>{
   })) return
   const name = $('#filename').value.trim().replace(/\.pdf$/i,'').replace(/[\\/:*?"<>|]/g,'-').trim() || 'Document'
   const file = pdf.finish(name+'.pdf')
+  offer(file,maximum)
+}
+function offer(file,maximum=0,summary=''){
   const download = $('#download'), dialog = $('dialog'), share = $('#share')
   download.href = url(file)
   download.download = file.name
-  $('#result').textContent = file.name+' · '+(file.size/1e6).toLocaleString('fr',{maximumFractionDigits:2})+' Mo'
+  $('#result').textContent = file.name+' · '+sizeOf(file.size)+summary
   if(maximum && file.size>maximum) $('#result').textContent += ' · Limite dépassée. Augmentez le poids cible ou retirez des pages.'
   const data = {files:[file]}
   share.hidden = !(navigator.share && navigator.canShare?.(data))
@@ -184,7 +189,7 @@ let pendingReload = false
 
 function applyUpdate(){
   pendingReload = true
-  if(target || items.length || $('#editor').disabled || $('#filename').value !== 'Document' || !$('[value="1"]').checked){
+  if(jobs.merge.length || jobs.shrink.length || target || items.length || $('#editor').disabled || $('#filename').value !== 'Document' || !$('[value="1"]').checked){
     notice.textContent = 'Mise à jour prête. Terminez votre PDF puis fermez et rouvrez Convertio.'
     return
   }
@@ -253,6 +258,7 @@ const prefs = $('#prefs'), field = $('#target')
 $('#compress').onclick = $('#options').onclick = ()=>{
   field.value = target ? String(target).replace('.',',') : ''
   field.setCustomValidity('')
+  $("#imagePrefs").hidden = tool!=="images"
   prefs.showModal()
 }
 field.oninput = ()=>field.setCustomValidity('')
@@ -384,4 +390,118 @@ function draggable(row,index){
       }
     }
   }
+}
+
+const jobs = {merge:[],shrink:[]}
+const names = {merge:'Fusion',shrink:'Document compressé'}
+const picker = $('#pdfInput'), run = $('#run'), output = $('#output')
+let tool = 'home'
+function sizeOf(bytes){
+  if(bytes<1000) return bytes+' octets'
+  const mb = bytes>=1e6
+  return (bytes/(mb?1e6:1000)).toLocaleString('fr',{maximumFractionDigits:2})+(mb?' Mo':' Ko')
+}
+function navigate(next){
+  tool = next
+  $('#home').hidden = tool!=='home'
+  $('#back').hidden = tool==='home'
+  $('#images').hidden = tool!=='images'
+  $('#documents').hidden = !jobs[tool]
+  if(jobs[tool]){
+    const merge = tool==='merge'
+    $('#toolTitle').textContent = merge?'Fusionner des PDF':'Compresser un PDF'
+    $('#hint').textContent = merge?'Ajoutez au moins deux PDF dans l’ordre souhaité.':'Choisissez un PDF pour réduire sa taille.'
+    $('#warning').textContent = merge?'Les signets et les liens internes peuvent être perdus.':'Les photos peuvent perdre en netteté.'
+    $('#levelLabel').hidden = merge
+    picker.multiple = merge
+    output.value = names[tool]
+    showFiles()
+  }
+  scrollTo(0,0)
+}
+document.querySelectorAll('[data-tool]').forEach(button=>button.onclick = ()=>navigate(button.dataset.tool))
+$('#back').onclick = ()=>navigate('home')
+output.oninput = ()=>names[tool] = output.value
+$('#pick').onclick = ()=>picker.click()
+picker.onchange = ()=>{
+  if(!picker.files.length) return
+  if(tool==='shrink'){
+    jobs.shrink = [picker.files[0]]
+    output.value = names.shrink = picker.files[0].name.replace(/\.pdf$/i,'')+' - compressé'
+  } else jobs.merge.push(...picker.files)
+  picker.value = ''
+  showFiles()
+}
+function showFiles(){
+  const files = jobs[tool], merge = tool==='merge'
+  const list = $('#pdfList')
+  $('#pdfError').textContent = ''
+  list.replaceChildren()
+  files.forEach((file,i)=>{
+    const row = document.createElement('div')
+    row.className = 'pdfRow'
+    const label = document.createElement('div')
+    label.textContent = (i+1)+'. '+file.name
+    const info = document.createElement('span')
+    info.textContent = sizeOf(file.size)
+    label.append(info)
+    row.append(label)
+    function control(symbol,title,to,disabled){
+      const button = document.createElement('button')
+      button.innerHTML = icon(symbol)
+      button.setAttribute('aria-label',title+' le PDF '+(i+1))
+      button.disabled = disabled
+      button.onclick = ()=>{
+        files.splice(i,1)
+        if(to!==null) files.splice(to,0,file)
+        showFiles()
+      }
+      row.append(button)
+    }
+    if(merge){
+      control('up','Monter',i-1,i===0)
+      control('down','Descendre',i+1,i===files.length-1)
+    }
+    control('remove','Retirer',null,false)
+    list.append(row)
+  })
+  $('#pick span').textContent = merge?'Ajouter des PDF':files.length?'Changer de PDF':'Choisir un PDF'
+  run.textContent = merge?'Fusionner les PDF':'Compresser le PDF'
+  run.disabled = files.length<(merge?2:1)
+}
+run.onclick = ()=>{
+  const files = jobs[tool], merge = tool==='merge'
+  const caption = run.textContent
+  const error = $('#pdfError')
+  error.textContent = ''
+  run.disabled = $('#back').disabled = $('#pdfControls').disabled = true
+  run.textContent = 'Préparation…'
+  let task
+  function finish(message=''){
+    task?.terminate()
+    run.disabled = $('#back').disabled = $('#pdfControls').disabled = false
+    run.textContent = caption
+    error.textContent = message
+    if(message) error.scrollIntoView({block:'center'})
+  }
+  const failure = ()=>finish('Traitement impossible. Essayez un fichier plus petit ou relancez Convertio.')
+  try {
+    task = new Worker('./documents.js')
+    task.onerror = task.onmessageerror = failure
+    task.onmessage = ({data})=>{
+      if(data.progress){
+        run.textContent = 'Traitement · '+data.progress
+        return
+      }
+      if(data.error) return finish(data.error)
+      const name = output.value.trim().replace(/\.pdf$/i,'').replace(/[\\/:*?"<>|]/g,'-') || 'Document'
+      const file = new File([data.bytes],name+'.pdf',{type:'application/pdf'})
+      if(!merge && file.size>=files[0].size)
+        return finish('Aucun gain de taille. Votre original reste intact. Essayez une compression plus forte si possible.')
+      const summary = merge ? data.pages+' pages' : 'Original de '+sizeOf(files[0].size)+' · gain de '+sizeOf(files[0].size-file.size)
+      finish()
+      offer(file,0,' · '+summary)
+    }
+    task.postMessage({files,merge,level:$('#level').selectedIndex})
+  } catch { failure() }
 }

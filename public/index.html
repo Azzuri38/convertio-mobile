@@ -4,14 +4,24 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#0a0e16">
 <meta http-equiv="Content-Security-Policy" content="default-src 'self'; img-src 'self' blob:; connect-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'">
-<title>Convertio · Images en PDF</title>
+<title>Convertio · Outils PDF</title>
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="apple-touch-icon" href="180.png">
 <link rel="icon" href="192.png">
 <link rel="stylesheet" href="style.css">
 <body>
-<header><img src="192.png" width="36" alt=""><span>Convertio <span id="version">v2.0.1</span></span><small><i data-icon="lock"></i>100 % local</small><button id="options" aria-label="Réglages"><i data-icon="quality"></i></button></header>
+<header><img src="192.png" width="36" alt=""><span>Convertio <span id="version">v2.1.0</span></span><small><i data-icon="lock"></i>100 % local</small><button id="options" aria-label="Réglages"><i data-icon="quality"></i></button></header>
 <main>
+<div id="home">
+<h1>Vos outils PDF</h1>
+<p>Sur votre appareil, même hors ligne.</p>
+<section class="hero"><button data-tool="images"><img src="stack.svg" alt=""><strong>Images en PDF</strong><span>Créer un PDF à partir de photos</span><i data-icon="arrow"></i></button></section>
+<div class="pair">
+<section><button data-tool="merge"><i data-icon="merge"></i><strong>Fusionner</strong><span>Réunir plusieurs PDF</span></button></section>
+<section><button data-tool="shrink"><i data-icon="shrink"></i><strong>Compresser</strong><span>Alléger un PDF</span></button></section>
+</div></div>
+<button hidden id="back"><i data-icon="arrow"></i>Accueil</button>
+<div id="images" hidden>
 <h1>Images en PDF</h1>
 <p>Une image par page · Format A4</p>
 <fieldset id="editor">
@@ -43,6 +53,24 @@
 </section>
 </fieldset>
 <footer><button id="create" disabled><span aria-live="polite">Créer le PDF</span><i data-icon="arrow"></i></button></footer>
+</div>
+<div id="documents" hidden>
+<h1 id="toolTitle"></h1><p id="hint"></p>
+<fieldset id="pdfControls">
+<section>
+<div id="pdfList"></div>
+<button id="pick"><i data-icon="folder"></i><span></span></button>
+<input hidden id="pdfInput" type="file" accept=".pdf,application/pdf">
+</section>
+<section class="settings">
+<div class="name"><i data-icon="doc"></i><label for="output">Nom</label><input id="output" maxlength="96" placeholder="Document"><span>.pdf</span></div>
+<label id="levelLabel">Compression<select id="level"><option>Douce</option><option selected>Standard</option><option>Forte</option></select></label>
+</section>
+<p class="fine">Utilisez des PDF sans mot de passe, formulaire ni signature. <span id="warning"></span></p>
+</fieldset>
+<p id="pdfError" role="alert"></p>
+<footer><button id="run" disabled aria-live="polite"></button></footer>
+</div>
 </main>
 <dialog><i data-icon="done"></i><h2>Votre PDF est prêt</h2><p id="result"></p>
 <button id="share">Partager ou enregistrer</button>
@@ -50,9 +78,11 @@
 <form method="dialog"><button>Fermer</button></form></dialog>
 <dialog id="prefs"><h2>Réglages</h2>
 <p>Version installée <span id="installed"></span> · Traitement local</p>
+<div id="imagePrefs">
 <label for="target">Poids maximal du PDF en Mo</label>
 <input id="target" type="text" inputmode="decimal" placeholder="Sans limite" maxlength="8">
 <p>Facultatif. La compression peut réduire la netteté. Videz le champ pour retirer la limite.</p>
+</div>
 <button id="save">Appliquer</button>
 <button id="update"><i data-icon="refresh"></i>Mettre à jour</button>
 <div role="status" id="notice"></div>
