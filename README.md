@@ -1,4 +1,4 @@
-# Convertio · Images en PDF
+# Forma · Outils PDF
 
 PWA autonome en français. Aucune compilation ni dépendance externe à l’exécution. Nolia reste séparé.
 
@@ -16,7 +16,7 @@ Ouvrir http://localhost:8080/ et laisser finir le premier chargement. Le service
 
 1. Publier uniquement le contenu de **public/** sur un hébergement statique HTTPS, par exemple en déposant le dossier sur [Netlify Drop](https://app.netlify.com/drop). Utiliser une adresse stable, idéalement un domaine dédié. Une adresse HTTP du réseau local ne permet pas le cache hors ligne sur iPhone.
 2. Ouvrir l’URL HTTPS dans Safari. Toucher **Partager**, puis **Sur l’écran d’accueil**. Selon iOS, passer par **Modifier les actions** si nécessaire. Activer **Ouvrir comme app web** si proposé et toucher **Ajouter**.
-3. Lancer Convertio depuis son icône une première fois avec Internet pour initialiser son cache. Fermer puis rouvrir en mode avion pour vérifier. Si iOS purge les données du site, relancer en ligne.
+3. Lancer Forma depuis son icône une première fois avec Internet pour initialiser son cache. Fermer puis rouvrir en mode avion pour vérifier. Si iOS purge les données du site, relancer en ligne.
 4. Ajouter les photos, utiliser les flèches pour régler l’ordre, la flèche circulaire pour tourner et la corbeille pour retirer. Choisir le nom et la qualité, puis **Créer le PDF**. Toucher **Partager ou enregistrer** → **Enregistrer dans Fichiers**. Le téléchargement reste disponible. Si Safari ouvre un aperçu, utiliser son menu Partager.
 
 Aucun Mac, Xcode, App Store ou compte utilisateur dans l’app. Les sélecteurs dépendent d’iOS. Pour fonctionner en mode avion, les originaux doivent déjà être sur le téléphone.
@@ -47,9 +47,9 @@ Validé sous Chromium en vue mobile 390 × 844 avec réseau coupé après instal
 
 ## Mettre à jour
 
-Avec Internet, toucher **Réglages** puis **Mettre à jour**. La nouvelle version se charge automatiquement si le document est vide et les réglages inchangés. Sinon, terminer et enregistrer le PDF, puis fermer et rouvrir l’application. Pour obtenir le bouton depuis une ancienne version, ouvrir l’app en ligne, attendre quelques secondes, fermer toutes les fenêtres de Convertio et la rouvrir.
+Avec Internet, toucher **Réglages** puis **Mettre à jour**. La nouvelle version se charge automatiquement si le document est vide et les réglages inchangés. Sinon, terminer et enregistrer le PDF, puis fermer et rouvrir l’application. Pour obtenir le bouton depuis une ancienne version, ouvrir l’app en ligne, attendre quelques secondes, fermer toutes les fenêtres de Forma et la rouvrir.
 
-## Convertio 2.0
+## Forma 2.0
 
 - Maintenir la poignée à gauche d’une page pour la déplacer. Les flèches restent disponibles.
 - Toucher une miniature ou **Aperçu A4**. Les flèches changent de page et la rotation est immédiate. L’aperçu reproduit le cadrage A4 avec une image réduite à 800 px, sans simuler les artefacts de compression.
@@ -59,7 +59,7 @@ Avec Internet, toucher **Réglages** puis **Mettre à jour**. La nouvelle versio
 
 Avec les mêmes dépendances et serveur que ci-dessus, lancer `python3 test_v2.py`. Le test utilise des images générées localement. Il vérifie hors ligne dans Chromium les gestes tactiles simulés, le rendu après recadrage et rotation, un export sous 100 Ko et un avertissement pour une cible irréalisable. Les gestes et performances sur Safari iPhone restent à vérifier.
 
-## Convertio 2.1.0
+## Forma 2.1.0
 
 L’accueil propose trois outils. **Accueil** conserve les sélections pendant la session. Un rechargement les efface.
 
@@ -71,7 +71,7 @@ Les outils PDF utilisent une copie locale de pdf-lib 1.17.1 (licence MIT dans pu
 
 Exécuter `python3 test_documents.py` dans les mêmes conditions que les autres tests. Vérifications sous Chromium hors ligne avec PDF synthétiques, ordre de fusion, rotation, texte, taille, rendu et refus d’un fichier chiffré. Le partage et les limites mémoire sur Safari iPhone restent à vérifier.
 
-## Convertio 2.2.2
+## Forma 2.2.2
 
 - **Signer** permet de tracer une signature manuscrite, de la déplacer sur la page et de régler sa taille. Une signature par page. Le tracé est une image intégrée au PDF, sans certificat numérique ni vérification d’identité.
 
@@ -81,7 +81,7 @@ L’aperçu local utilise PDF.js 4.10.38 (distribution legacy, licence Apache 2.
 
 Lancer `python3 test_pages.py` dans les conditions indiquées plus haut. Test Chromium hors ligne avec tracé et déplacement au pointeur, contrôle indépendant du rendu des signatures sur quatre orientations et zone recadrée. Restent à valider sur iPhone la précision tactile, le partage et la mémoire disponible pour les gros PDF.
 
-## Convertio 2.3.0
+## Forma 2.3.0
 
 - L’accueil conserve quatre outils. Dans les réglages, choisir Automatique (suit le système), Clair ou Sombre. L’apparence s’applique immédiatement et reste sur cet appareil si le stockage local est disponible. Les transitions respectent la réduction des animations du système.
 - **Recommencer** réinitialise uniquement l’outil ouvert après confirmation. Les originaux et les sélections des autres outils sont préservés.
@@ -90,3 +90,9 @@ Lancer `python3 test_pages.py` dans les conditions indiquées plus haut. Test Ch
 - Le navigateur vérifie le service worker à l’ouverture. L’app vérifie aussi au retour du réseau, au retour au premier plan après une minute et toutes les heures au premier plan. Une nouvelle version disponible est signalée dans l’app. Toucher la bannière pour l’appliquer. Si un document est en cours, terminer et enregistrer avant de fermer et rouvrir l’app.
 
 Depuis la racine, lancer `python3 test_release.py` pour simuler une mise à jour sur un serveur temporaire et tester les thèmes, la progression et la remise à zéro. Le test `test_documents.py` vérifie également les limites de poids. Les essais Chromium ne remplacent pas une vérification sur Safari iPhone installé.
+
+## Forma 2.4.0
+
+Convertio devient Forma. L’adresse de lancement et le dépôt restent identiques. La préférence d’apparence existante est conservée. Le logo sans lettre représente deux feuilles translucides. L’animation de démarrage dans l’application respecte le réglage de réduction des animations.
+
+Sur iPhone, mettre à jour depuis les réglages. Si iOS conserve l’ancien nom ou l’ancienne icône sur l’écran d’accueil, enregistrer les documents en cours, puis ajouter Forma depuis Safari via Partager et Sur l’écran d’accueil. Vérifier la nouvelle icône avant de retirer l’ancienne.

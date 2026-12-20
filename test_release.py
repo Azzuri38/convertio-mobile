@@ -28,7 +28,7 @@ with tempfile.TemporaryDirectory() as tmp,sync_playwright() as pw:
   p.set_viewport_size(dict(width=w,height=810))
   assert p.evaluate('document.documentElement.scrollWidth')==w
  p.click('[data-tool=images]')
- p.set_input_files('#photos','192.png')
+ p.set_input_files('#photos','forma-192.png')
  p.wait_for_selector('.row')
  p.wait_for_selector('#meter span:has-text("100")',state='attached')
  p.click('#back')
@@ -42,7 +42,7 @@ with tempfile.TemporaryDirectory() as tmp,sync_playwright() as pw:
  p.click('#restart')
  assert not p.locator('.row').count()
  p.click('#back')
- Path('sw.js').write_text(Path('sw.js').read_text().replace('convertio-v','convertio-test-v'))
+ Path('sw.js').write_text(Path('sw.js').read_text().replace('forma-v','forma-test-v'))
  Path('index.html').write_text(Path('index.html').read_text().replace('<body>','<body data-test="updated">'))
  p.evaluate("window.dispatchEvent(new Event('online'))")
  p.wait_for_selector('#upgrade')

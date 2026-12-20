@@ -195,7 +195,7 @@ let pendingReload = false
 function applyUpdate(){
   pendingReload = true
   if($('#maxMB').value || pages.active() || jobs.merge.length || jobs.shrink.length || target || items.length || $('#editor').disabled || $('#filename').value !== 'Document' || !$('[value="1"]').checked){
-    notice.textContent = 'Mise à jour prête. Terminez votre PDF puis fermez et rouvrez Convertio.'
+    notice.textContent = 'Mise à jour prête. Terminez votre PDF puis fermez et rouvrez Forma.'
     return
   }
   location.reload()
@@ -274,7 +274,7 @@ if(sw){
         await waitForActivation(worker)
         applyUpdate()
       } else {
-        notice.textContent = 'Convertio est à jour.'
+        notice.textContent = 'Forma est à jour.'
       }
     } catch {
       notice.textContent = navigator.onLine ? 'Mise à jour impossible. Réessayez dans un instant.' : 'Hors ligne. Reconnectez-vous pour vérifier les mises à jour.'
@@ -533,7 +533,7 @@ run.onclick = ()=>{
     error.textContent = message
     if(message) error.scrollIntoView({block:'center'})
   }
-  const failure = ()=>finish('Traitement impossible. Essayez un fichier plus petit ou relancez Convertio.')
+  const failure = ()=>finish('Traitement impossible. Essayez un fichier plus petit ou relancez Forma.')
   try {
     task = new Worker('./documents.js')
     task.onerror = task.onmessageerror = failure

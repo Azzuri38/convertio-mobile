@@ -1,5 +1,5 @@
-const key = 'convertio-v2.3.0'
-const files = ['./','index.html','app.js','style.css','pdf.js','worker.js','draw.js','manifest.webmanifest','documents.js','pages.js','reader.js','reader-worker.js','pdf-lib.min.js','stack.svg','180.png','192.png','512.png']
+const key = 'forma-v2.4.0'
+const files = ['./','index.html','app.js','style.css','pdf.js','worker.js','draw.js','manifest.webmanifest','documents.js','pages.js','reader.js','reader-worker.js','pdf-lib.min.js','stack.svg','forma-180.png','forma-192.png','forma-512.png']
 self.addEventListener('install', e => e.waitUntil(caches.open(key).then(c => c.addAll(files.map(path => new Request(path,{cache:'reload'}))))))
 self.addEventListener('message', e => {
   if(e.data === 'activate') e.waitUntil(self.skipWaiting())
