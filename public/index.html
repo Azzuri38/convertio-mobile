@@ -10,8 +10,7 @@
 <link rel="icon" href="192.png">
 <link rel="stylesheet" href="style.css">
 <body>
-<header><img src="192.png" width="36" alt="">Convertio <small><i data-icon="lock"></i>100 % local</small><button id="update"><i data-icon="refresh"></i>Mettre à jour</button></header>
-<div role="status" id="notice"></div>
+<header><img src="192.png" width="36" alt="">Convertio <small><i data-icon="lock"></i>100 % local</small><button id="options" aria-label="Réglages"><i data-icon="quality"></i></button></header>
 <main>
 <h1>Images en PDF</h1>
 <p>Une image par page · Format A4</p>
@@ -22,7 +21,7 @@
 <h2>Ajouter des images</h2>
 <p>JPEG, PNG ou HEIC</p>
 </div>
-<div id="pages"></div>
+<button id="preview" hidden><i data-icon="eye"></i>Aperçu A4</button><div id="pages"></div>
 <div class="sources">
 <button data-source="photos"><i data-icon="photo"></i>Photos</button>
 <button data-source="files"><i data-icon="folder"></i>Fichiers</button>
@@ -35,7 +34,7 @@
 <p role="alert" id="error"></p>
 <section class="settings">
 <div class="name"><i data-icon="doc"></i><label for="filename">Nom</label><input id="filename" value="Document" maxlength="96" placeholder="Document"><span>.pdf</span></div>
-<div id="quality"><i data-icon="quality"></i>Qualité</div>
+<div id="quality"><i data-icon="quality"></i>Qualité<button id="compress">Poids cible</button></div>
 <div class="choices" role="group" aria-labelledby="quality">
 <label><input type="radio" name="q" value="0">Léger</label>
 <label><input type="radio" name="q" value="1" checked>Standard</label>
@@ -49,5 +48,26 @@
 <button id="share">Partager ou enregistrer</button>
 <a id="download">Télécharger le PDF</a>
 <form method="dialog"><button>Fermer</button></form></dialog>
+<dialog id="prefs"><h2>Réglages</h2>
+<p>Convertio 2.0 · Traitement local</p>
+<label for="target">Poids maximal du PDF en Mo</label>
+<input id="target" type="text" inputmode="decimal" placeholder="Sans limite" maxlength="8">
+<p>Facultatif. La compression peut réduire la netteté. Videz le champ pour retirer la limite.</p>
+<button id="save">Appliquer</button>
+<button id="update"><i data-icon="refresh"></i>Mettre à jour</button>
+<div role="status" id="notice"></div>
+
+<form method="dialog"><button>Annuler</button></form></dialog>
+<dialog id="viewer">
+<h2 id="pageTitle"></h2>
+<div class="paper"><canvas id="sheet"></canvas></div>
+<div class="tools"><button id="prev" aria-label="Précédente"><i data-icon="up"></i></button>
+<button id="trim">Recadrer</button><button id="spin" aria-label="Pivoter"><i data-icon="rotate"></i></button>
+<button id="next" aria-label="Suivante"><i data-icon="down"></i></button></div>
+<form method="dialog"><button>Fermer</button></form></dialog>
+<dialog id="cropper"><h2>Recadrer</h2><p>Ajustez les quatre coins de la photo originale.</p>
+<div id="frame"><img alt="Photo originale" id="original"><div id="shade"></div><div id="selection"></div></div>
+<div class="tools"><button id="reset">Réinitialiser</button><button id="apply">Valider</button></div>
+<form method="dialog"><button>Annuler</button></form></dialog>
 <script type="module" src="app.js"></script>
 </body></html>

@@ -47,4 +47,14 @@ Validé sous Chromium en vue mobile 390 × 844 avec réseau coupé après instal
 
 ## Mettre à jour
 
-Avec Internet, toucher **Mettre à jour** en haut de Convertio. La nouvelle version se charge automatiquement si le document est vide et les réglages inchangés. Sinon, terminer et enregistrer le PDF, puis fermer et rouvrir l’application. Pour obtenir le bouton depuis une ancienne version, ouvrir l’app en ligne, attendre quelques secondes, fermer toutes les fenêtres de Convertio et la rouvrir.
+Avec Internet, toucher **Réglages** puis **Mettre à jour**. La nouvelle version se charge automatiquement si le document est vide et les réglages inchangés. Sinon, terminer et enregistrer le PDF, puis fermer et rouvrir l’application. Pour obtenir le bouton depuis une ancienne version, ouvrir l’app en ligne, attendre quelques secondes, fermer toutes les fenêtres de Convertio et la rouvrir.
+
+## Convertio 2.0
+
+- Maintenir la poignée à gauche d’une page pour la déplacer. Les flèches restent disponibles.
+- Toucher une miniature ou **Aperçu A4**. Les flèches changent de page et la rotation est immédiate. L’aperçu reproduit le cadrage A4 avec une image réduite à 800 px, sans simuler les artefacts de compression.
+- **Recadrer** ouvre la photo originale. Déplacer les coins, puis valider. La rotation s’applique après le recadrage. Réinitialiser puis valider pour retrouver le cadre entier.
+- Toucher **Poids cible** pour saisir une limite en Mo (1 Mo = 1 000 000 octets, virgule acceptée). La qualité choisie sert de point de départ. Le budget restant est réparti entre les pages suivantes. La compression réduit progressivement résolution et qualité. En cas de dépassement, un avertissement apparaît et le PDF reste disponible. Vider le champ pour désactiver la limite.
+- Ouvrir les réglages en haut à droite pour accéder à **Mettre à jour**. Le poids cible ne persiste pas après rechargement.
+
+Avec les mêmes dépendances et serveur que ci-dessus, lancer `python3 test_v2.py`. Le test utilise des images générées localement. Il vérifie hors ligne dans Chromium les gestes tactiles simulés, le rendu après recadrage et rotation, un export sous 100 Ko et un avertissement pour une cible irréalisable. Les gestes et performances sur Safari iPhone restent à vérifier.

@@ -1,7 +1,10 @@
-import {draw} from './draw.js'
+import {draw,encode} from './draw.js'
 import {documentPDF} from './pdf.js'
 const $ = s=>document.querySelector(s)
 const icons = {
+  eye:'M2 12Q12 -3 22 12Q12 27 2 12 M15 12a3 3 0 1 1-6 0 3 3 0 1 1 6 0',
+  crop:'M6 2v16h16M2 6h16v16',
+  grip:'M5 8h14M5 12h14M5 16h14',
   refresh:'M20 10a8 8 0 0 0-14-4L3 9m0-5v5h5 M4 14a8 8 0 0 0 14 4l3-3m0 5v-5h-5',
   arrow:'M4 12h16m-7-7 7 7-7 7',
   quality:'M3 7h3m4 0h11M3 17h11m4 0h3 M10 7a2 2 0 1 1-4 0 2 2 0 1 1 4 0 M18 17a2 2 0 1 1-4 0 2 2 0 1 1 4 0',
@@ -26,14 +29,15 @@ const release = src=>URL.revokeObjectURL(src)
 
 // One outstanding request at a time. Safari can support more codecs via Image.
 let worker
-async function raster({file,turn},[limit,quality]){
+async function raster({file,turn,crop},[limit,quality],budget){
+  const data = {file,turn,crop,limit,quality,budget}
   if(window.OffscreenCanvas && window.createImageBitmap && window.Worker){
     try {
       worker ??= new Worker('./worker.js',{type:'module'})
       const result = await new Promise((resolve,reject)=>{
         worker.onmessage = e=>resolve(e.data)
         worker.onerror = reject
-        worker.postMessage({file,turn,limit,quality})
+        worker.postMessage(data)
       })
       if(result) return result
     } catch {
@@ -45,10 +49,7 @@ async function raster({file,turn},[limit,quality]){
   img.src = url(file)
   try {
     await img.decode() // modern browsers apply EXIF orientation
-    const {width,height} = draw(canvas,img,img.naturalWidth,img.naturalHeight,turn,limit)
-    const blob = await new Promise(resolve=>canvas.toBlob(resolve,'image/jpeg',quality))
-    if(!blob || blob.type!=='image/jpeg') throw Error()
-    return {blob,width,height}
+    return await encode(canvas,img,data)
   } finally {
     release(img.src)
     img.removeAttribute('src')
@@ -56,9 +57,22 @@ async function raster({file,turn},[limit,quality]){
   }
 }
 
+// Decode thumbnails only as rows approach the visible area.
+const miniatures = new WeakMap()
+const observer = new IntersectionObserver(entries=>{
+  for(const entry of entries){
+    if(!entry.isIntersecting) continue
+    const canvas = entry.target
+    observer.unobserve(canvas)
+    paint(canvas,miniatures.get(canvas),130)
+  }
+},{rootMargin:'240px'})
+
 function render(){
+  observer.disconnect()
   const pages = $('#pages')
   pages.replaceChildren()
+  $('#preview').hidden = !items.length
   if(items.length){
     const heading = document.createElement('h2')
     heading.textContent = items.length + (items.length===1?' page':' pages')
@@ -69,11 +83,12 @@ function render(){
   items.forEach((item,i)=>{
     const row = document.createElement('div')
     row.className = 'row'
-    row.innerHTML = '<b>'+(i+1)+'</b><img alt="">'
-    const img = row.querySelector('img')
-    img.src = item.thumb
-    img.alt = item.file.name
-    if(item.turn) img.style.transform = 'rotate('+item.turn*90+'deg)'
+    row.innerHTML = '<button class="grip" aria-label="Glisser la page '+(i+1)+'">'+icon('grip')+'</button><b>'+(i+1)+'</b><button class="mini" aria-label="Aperçu page '+(i+1)+'"><canvas></canvas></button>'
+    const mini = row.querySelector('canvas')
+    miniatures.set(mini,item)
+    observer.observe(mini)
+    row.querySelector('.mini').onclick = ()=>view(i)
+    draggable(row,i)
     function action(key,label,fn,disabled=false){
       const b = document.createElement('button')
       b.innerHTML = icon(key)
@@ -85,6 +100,7 @@ function render(){
     const move = j=>items.splice(j,0,...items.splice(i,1))
     action('up','Monter',()=>move(i-1),!i)
     action('down','Descendre',()=>move(i+1),i===items.length-1)
+    action('crop','Recadrer',()=>cropPage(i))
     action('rotate','Pivoter',()=>item.turn=(item.turn+1)%4)
     action('remove','Retirer',()=>{release(item.thumb);items.splice(i,1)})
     pages.append(row)
@@ -123,7 +139,7 @@ document.querySelectorAll('input[type=file]').forEach(input=>{
     const list = Array.from(input.files,file=>({file,turn:0}))
     input.value = ''
     batch(list,async item=>{
-      item.thumb = url((await raster(item,[180,.8])).blob)
+      item.thumb = url((await raster(item,[800,.85])).blob)
       items.push(item)
     })
   }
@@ -131,13 +147,21 @@ document.querySelectorAll('input[type=file]').forEach(input=>{
 $('#create').onclick = async ()=>{
   const pdf = documentPDF(items.length)
   const quality = qualities[$(':checked').value]
-  if(!await batch(items,async (item,i)=>pdf.add(i,await raster(item,quality)))) return
+  const maximum = Math.round(target*1e6)
+  let remaining = maximum-500-items.length*700
+  if(!await batch(items,async (item,i)=>{
+    const budget = maximum ? Math.max(1,remaining/(items.length-i)) : 0
+    const page = await raster(item,quality,budget)
+    remaining -= page.blob.size
+    pdf.add(i,page)
+  })) return
   const name = $('#filename').value.trim().replace(/\.pdf$/i,'').replace(/[\\/:*?"<>|]/g,'-').trim() || 'Document'
   const file = pdf.finish(name+'.pdf')
   const download = $('#download'), dialog = $('dialog'), share = $('#share')
   download.href = url(file)
   download.download = file.name
   $('#result').textContent = file.name+' · '+(file.size/1e6).toLocaleString('fr',{maximumFractionDigits:2})+' Mo'
+  if(maximum && file.size>maximum) $('#result').textContent += ' · Limite dépassée. Augmentez le poids cible ou retirez des pages.'
   const data = {files:[file]}
   share.hidden = !(navigator.share && navigator.canShare?.(data))
   share.onclick = async ()=>{
@@ -159,7 +183,7 @@ let pendingReload = false
 
 function applyUpdate(){
   pendingReload = true
-  if(items.length || $('#editor').disabled || $('#filename').value !== 'Document' || !$('[value="1"]').checked){
+  if(target || items.length || $('#editor').disabled || $('#filename').value !== 'Document' || !$('[value="1"]').checked){
     notice.textContent = 'Mise à jour prête. Terminez votre PDF puis fermez et rouvrez Convertio.'
     return
   }
@@ -221,4 +245,142 @@ if(sw){
 } else {
   update.hidden = true
   notice.textContent = 'Les mises à jour nécessitent un navigateur compatible et une connexion HTTPS.'
+}
+
+let target = 0
+const prefs = $('#prefs'), field = $('#target')
+$('#compress').onclick = $('#options').onclick = ()=>{
+  field.value = target ? String(target).replace('.',',') : ''
+  field.setCustomValidity('')
+  prefs.showModal()
+}
+field.oninput = ()=>field.setCustomValidity('')
+$('#save').onclick = ()=>{
+  const value = field.value.trim().replace(',','.')
+  if(value && (!/^\d*\.?\d+$/.test(value) || +value<.01 || +value>1000)){
+    field.setCustomValidity('Indiquez un nombre entre 0,01 et 1 000 Mo.')
+    return field.reportValidity()
+  }
+  target = Number(value)
+  $('#compress').textContent = target ? '≤ '+value.replace('.',',')+' Mo' : 'Poids cible'
+  prefs.close()
+}
+
+function paint(canvas,item,limit){
+  const img = new Image()
+  const src = item.thumb
+  canvas.dataset.src = src
+  img.onload = ()=>{
+    if(canvas.dataset.src!==src || !canvas.isConnected) return
+    draw(canvas,img,img.naturalWidth,img.naturalHeight,item.turn,limit,item.crop)
+  }
+  img.src = src
+}
+
+const viewer = $('#viewer')
+let current = 0
+function view(index){
+  current = index
+  $('#pageTitle').textContent = 'Page '+(index+1)+' / '+items.length
+  $('#prev').disabled = index===0
+  $('#next').disabled = index===items.length-1
+  if(!viewer.open) viewer.showModal()
+  paint($('#sheet'),items[index],800)
+}
+$('#preview').onclick = ()=>view(0)
+$('#prev').onclick = ()=>view(current-1)
+$('#next').onclick = ()=>view(current+1)
+$('#spin').onclick = ()=>{
+  items[current].turn = (items[current].turn+1)%4
+  view(current)
+  render()
+}
+$('#trim').onclick = ()=>cropPage(current)
+
+const cropper = $('#cropper'), box = $('#selection')
+function cropPage(index){
+  const item = items[index]
+  const full = [0,0,1,1]
+  let rect = [...(item.crop||full)]
+  $('#original').src = item.thumb
+  function redraw(){
+    const [l,t,r,b] = rect
+    $('#shade').style.clipPath = 'polygon(evenodd,0 0,100% 0,100% 100%,0 100%,0 0,'+
+      [[l,t],[r,t],[r,b],[l,b],[l,t]].map(([x,y])=>100*x+'% '+100*y+'%').join(',')+')'
+    box.style.inset = [t,1-r,1-b,l].map(x=>(100*x)+'%').join(' ')
+  }
+  box.replaceChildren()
+  for(const [x,y,label] of [[0,1,'haut gauche'],[2,1,'haut droit'],[0,3,'bas gauche'],[2,3,'bas droit']]){
+    const corner = document.createElement('button')
+    corner.setAttribute('aria-label','Coin '+label)
+    corner.style.left = x?'100%':'0'
+    corner.style.top = y===3?'100%':'0'
+    box.append(corner)
+    function move(a,b){
+      rect[x] = x ? Math.min(1,Math.max(rect[0]+.12,a)) : Math.max(0,Math.min(rect[2]-.12,a))
+      rect[y] = y===3 ? Math.min(1,Math.max(rect[1]+.12,b)) : Math.max(0,Math.min(rect[3]-.12,b))
+      redraw()
+    }
+    corner.onkeydown = e=>{
+      if(!e.key.startsWith('Arrow')) return
+      e.preventDefault()
+      move(rect[x]+.01*((e.key==='ArrowRight')-(e.key==='ArrowLeft')),
+           rect[y]+.01*((e.key==='ArrowDown')-(e.key==='ArrowUp')))
+    }
+    corner.onpointerdown = e=>{
+      const bounds = $('#original').getBoundingClientRect()
+      const a = rect[x], b = rect[y]
+      corner.setPointerCapture(e.pointerId)
+      corner.onpointermove = p=>move(a+(p.clientX-e.clientX)/bounds.width,b+(p.clientY-e.clientY)/bounds.height)
+      corner.onlostpointercapture = ()=>corner.onpointermove = null
+    }
+  }
+  $('#reset').onclick = ()=>{rect = [...full];redraw()}
+  $('#apply').onclick = ()=>{
+    item.crop = rect
+    cropper.close()
+    render()
+    if(viewer.open) view(index)
+  }
+  redraw()
+  cropper.showModal()
+}
+
+function draggable(row,index){
+  const grip = row.querySelector('.grip')
+  grip.onpointerdown = e=>{
+    if(!e.isPrimary || items.length<2) return
+    grip.setPointerCapture(e.pointerId)
+    const rows = [...document.querySelectorAll('.row')]
+    const start = scrollY+e.clientY
+    let dest = index, y = e.clientY, frame
+    row.classList.add('moving')
+    function tick(){
+      const bottom = $('#create').getBoundingClientRect().top
+      if(y<55) scrollBy(0,-8)
+      else if(y<innerHeight && y>Math.min(innerHeight-55,bottom)) scrollBy(0,8)
+      const delta = scrollY+y-start
+      dest = Math.max(0,Math.min(rows.length-1,index+Math.round(delta/row.offsetHeight)))
+      rows.forEach((other,i)=>{
+        const shift = i===index ? delta : i>index && i<=dest ? -row.offsetHeight : i<index && i>=dest ? row.offsetHeight : 0
+        other.style.transform = 'translateY('+shift+'px)'
+      })
+      frame = requestAnimationFrame(tick)
+    }
+    tick()
+    grip.onpointermove = p=>{y=p.clientY}
+    grip.onlostpointercapture = ()=>{
+      cancelAnimationFrame(frame)
+      row.classList.remove('moving')
+      rows.forEach(el=>el.style.transform='')
+      grip.onpointermove = null
+    }
+    grip.onpointerup = p=>{
+      grip.onlostpointercapture()
+      if(dest!==index){
+        items.splice(dest,0,...items.splice(index,1))
+        render()
+      }
+    }
+  }
 }
