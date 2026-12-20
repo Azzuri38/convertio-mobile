@@ -62,8 +62,7 @@ self.onmessage = async ({data:{files,merge,level,plan}})=>{
         output = await PDFDocument.create()
         const pages = await output.copyPages(doc,plan.map(row=>row.num-1))
         for(const [index,page] of pages.entries()){
-          const {turn,mark} = plan[index]
-          if(turn) page.setRotation(PDFLib.degrees((page.getRotation().angle+turn)%360))
+          const {mark} = plan[index]
           if(mark){
             const {src,angle,...dimensions} = mark
             page.drawImage(await output.embedPng(src),{...dimensions,rotate:PDFLib.degrees(angle)})

@@ -71,14 +71,13 @@ Les outils PDF utilisent une copie locale de pdf-lib 1.17.1 (licence MIT dans pu
 
 Exécuter `python3 test_documents.py` dans les mêmes conditions que les autres tests. Vérifications sous Chromium hors ligne avec PDF synthétiques, ordre de fusion, rotation, texte, taille, rendu et refus d’un fichier chiffré. Le partage et les limites mémoire sur Safari iPhone restent à vérifier.
 
-## Convertio 2.2.0
+## Convertio 2.2.1
 
 - **Signer** permet de tracer une signature manuscrite, de la déplacer sur la page et de régler sa taille. Une signature par page. Le tracé est une image intégrée au PDF, sans certificat numérique ni vérification d’identité.
-- **Modifier** permet de déplacer la page affichée avec les flèches, de la pivoter par quarts de tour ou de la supprimer. La flèche courbe annule les dernières actions (jusqu’à 50). Au moins une page doit rester.
 - **Extraire** permet de sélectionner des pages, même non consécutives, et de créer une copie PDF dans l’ordre d’origine.
 
-Les trois outils partagent le PDF source en mémoire et gardent leurs modifications séparément. Pour enchaîner des opérations, enregistrer puis ouvrir le résultat dans l’outil suivant. Fermer le document efface les trois espaces de travail après confirmation. Le fichier original reste intact. Utiliser des PDF statiques sans protection, signatures numériques ou formulaires. Les signets, pièces jointes et liens internes ne sont pas garantis. L’extraction ne constitue pas un outil de caviardage.
+Les deux outils partagent le PDF source en mémoire et gardent leurs modifications séparément. Pour enchaîner des opérations, enregistrer puis ouvrir le résultat dans l’outil suivant. Fermer le document efface les deux espaces de travail après confirmation. Le fichier original reste intact. Utiliser des PDF statiques sans protection, signatures numériques ou formulaires. Les signets, pièces jointes et liens internes ne sont pas garantis. L’extraction ne constitue pas un outil de caviardage.
 
 L’aperçu local utilise PDF.js 4.10.38 (distribution legacy, licence Apache 2.0 dans public/PDFJS-LICENSE). Le cache hors ligne inclut le lecteur et son worker. Certaines polices ou écritures peuvent s’afficher différemment selon les ressources intégrées au document et le navigateur.
 
-Lancer `python3 test_pages.py` dans les conditions indiquées plus haut. Test Chromium hors ligne avec tracé et déplacement au pointeur, contrôle indépendant du rendu des signatures sur quatre orientations et zone recadrée, édition, annulation et extraction. Restent à valider sur iPhone la précision tactile, le partage et la mémoire disponible pour les gros PDF.
+Lancer `python3 test_pages.py` dans les conditions indiquées plus haut. Test Chromium hors ligne avec tracé et déplacement au pointeur, contrôle indépendant du rendu des signatures sur quatre orientations et zone recadrée, extraction. Restent à valider sur iPhone la précision tactile, le partage et la mémoire disponible pour les gros PDF.

@@ -10,7 +10,7 @@
 <link rel="icon" href="192.png">
 <link rel="stylesheet" href="style.css">
 <body>
-<header><img src="192.png" width="36" alt=""><span>Convertio <span id="version">v2.2.0</span></span><small><i data-icon="lock"></i>100 % local</small><button id="options" aria-label="Réglages"><i data-icon="quality"></i></button></header>
+<header><img src="192.png" width="36" alt=""><span>Convertio <span id="version">v2.2.1</span></span><small><i data-icon="lock"></i>100 % local</small><button id="options" aria-label="Réglages"><i data-icon="quality"></i></button></header>
 <main>
 <div id="home">
 <h1>Vos outils PDF</h1>
@@ -18,7 +18,6 @@
 <div class="pair">
 <section><button data-tool="images"><i data-icon="photo"></i><strong>Images en PDF</strong><span>Convertir des photos</span></button></section>
 <section><button data-tool="sign"><i data-icon="pen"></i><strong>Signer</strong><span>Signer au doigt</span></button></section>
-<section><button data-tool="edit"><i data-icon="edit"></i><strong>Modifier</strong><span>Organiser les pages</span></button></section>
 <section><button data-tool="extract"><i data-icon="extract"></i><strong>Extraire</strong><span>Isoler des pages</span></button></section>
 <section><button data-tool="merge"><i data-icon="merge"></i><strong>Fusionner</strong><span>Réunir plusieurs PDF</span></button></section>
 <section><button data-tool="shrink"><i data-icon="shrink"></i><strong>Compresser</strong><span>Alléger un PDF</span></button></section>
@@ -86,12 +85,6 @@
 <div id="surface"><canvas id="pageCanvas"></canvas><img hidden id="stamp" draggable="false" alt="Signature à déplacer"></div>
 <div id="inkTools"><div class="line"><button id="write">Dessiner ma signature</button><button id="erase" aria-label="Retirer la signature"><i data-icon="remove"></i></button></div>
 <label id="resizeInk">Taille <input type="range" min="8" max="90" value="34" id="scaleInk"></label></div>
-<div class="line" id="pageActions">
-<button id="earlier" aria-label="Déplacer avant"><i data-icon="up"></i></button>
-<button id="later" aria-label="Déplacer après"><i data-icon="down"></i></button>
-<button id="clockwise" aria-label="Pivoter"><i data-icon="rotate"></i></button>
-<button id="discard" aria-label="Supprimer la page"><i data-icon="remove"></i></button>
-<button id="undoPage" aria-label="Annuler la modification">↶</button></div>
 <div id="selectionTools"><div class="line"><button id="include"></button><button id="allPages"></button></div><p id="chosen"></p></div>
 <div class="name"><label for="docName">Nom</label><input id="docName" maxlength="96"><span>.pdf</span></div>
 </div></section>

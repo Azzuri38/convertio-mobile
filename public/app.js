@@ -5,7 +5,6 @@ const $ = s=>document.querySelector(s)
 document.querySelector("#installed").textContent = document.querySelector("#version").textContent
 const icons = {
   pen:'M4 16L17 3l4 4-13 13-5 1z M14 6l4 4 M13 21h8',
-  edit:'M3 3h7v8H3z M14 3h7v8h-7z M3 15h7v6H3z M14 18h7m-3-3 3 3-3 3',
   extract:'M5 10V3h14v7M12 7v11m-4-4 4 4 4-4M3 16v5h18v-5',
   merge:'M4 3h4v5l4 4 4-4V3h4 M12 12v9m-4-4 4 4 4-4',
   shrink:'M3 3l6 6M3 9h6V3m12 18-6-6m0 6v-6h6M3 21l6-6m-6 0h6v6M21 3l-6 6m6 0h-6V3',

@@ -1,13 +1,12 @@
 const $ = id=>document.getElementById(id)
 const modes = {
   sign:['Signer un PDF','Dessinez puis déplacez votre signature sur la page.','Enregistrer le PDF signé','signé'],
-  edit:['Modifier un PDF','Déplacez, pivotez ou retirez la page affichée.','Enregistrer les modifications','modifié'],
   extract:['Extraire des pages','Sélectionnez les pages à copier dans un nouveau PDF.','Extraire','extrait']
 }
 const clamp = (x,max)=>Math.min(max,Math.max(0,x))
 
 export function workshop(offer){
-  let mode, source, doc, rows=[], pos=0, history=[], viewport, busy=false
+  let mode, source, doc, rows=[], pos=0, viewport, busy=false
   const sessions=new Map()
   const screen=$('pageCanvas'), stage=$('surface'), stamp=$('stamp'), status=$('workStatus')
   const go=$('exportPages'), jump=$('jump'), pad=$('pad'), ink=$('ink')
@@ -20,10 +19,6 @@ export function workshop(offer){
   function controls(){
     $('older').disabled=pos===0
     $('newer').disabled=pos===rows.length-1
-    $('earlier').disabled=pos===0
-    $('later').disabled=pos===rows.length-1
-    $('discard').disabled=rows.length===1
-    $('undoPage').disabled=!history.length
     const selected=rows.filter(r=>r.selected)
     const signed=rows.filter(r=>r.mark)
     $('include').textContent=current()?.selected?'✓ Retirer':'Sélectionner'
@@ -36,7 +31,7 @@ export function workshop(offer){
     go.textContent=modes[mode][2]+(mode==='extract'?' ('+selected.length+')':'')
     go.disabled=busy || !doc || (mode==='extract'&&!selected.length) || (mode==='sign'&&!signed.length)
     jump.replaceChildren(...rows.map((r,i)=>new Option('Page '+(i+1)+' / '+rows.length+
-      (mode==='edit'?' · orig. '+r.num:r.selected||r.mark?' ✓':''),i)))
+      (r.selected||r.mark?' ✓':''),i)))
     jump.value=pos
   }
 
@@ -48,7 +43,7 @@ export function workshop(offer){
     try {
       const row=current()
       const page=await doc.getPage(row.num)
-      const rotation=(page.rotate+row.turn)%360
+      const rotation=page.rotate
       const base=page.getViewport({scale:1,rotation})
       viewport=page.getViewport({scale:1400/Math.max(base.width,base.height),rotation})
       screen.width=Math.round(viewport.width)
@@ -74,7 +69,6 @@ export function workshop(offer){
     doc=source=null
     sessions.clear()
     rows=[]
-    history=[]
     viewport=null
     pos=0
     clear()
@@ -87,7 +81,7 @@ export function workshop(offer){
     controls()
   }
   $('closeSource').onclick=()=>{
-    if(confirm('Fermer ce PDF dans les trois outils et effacer les modifications non exportées ?')) releaseSource()
+    if(confirm('Fermer ce PDF dans les deux outils et effacer les modifications non exportées ?')) releaseSource()
   }
   $('chooseDoc').onclick=()=>$('sourceDoc').click()
   $('sourceDoc').onchange=async e=>{
@@ -106,8 +100,7 @@ export function workshop(offer){
       releaseSource()
       doc=next
       source=file
-      rows=Array.from({length:doc.numPages},(_,i)=>({num:i+1,turn:0}))
-      history=[]
+      rows=Array.from({length:doc.numPages},(_,i)=>({num:i+1}))
       pos=0
       $('work').hidden=false
       $('chooseDoc').textContent=file.name+' · Changer'
@@ -124,32 +117,6 @@ export function workshop(offer){
   jump.onchange=()=>move(Number(jump.value))
   $('older').onclick=()=>move(pos-1)
   $('newer').onclick=()=>move(pos+1)
-  function change(action){
-    history.push({rows:rows.slice(),pos})
-    if(history.length>50) history.shift()
-    action()
-    display()
-  }
-  function reorder(to){
-    change(()=>{
-      const [row]=rows.splice(pos,1)
-      rows.splice(to,0,row)
-      pos=to
-    })
-  }
-  $('earlier').onclick=()=>reorder(pos-1)
-  $('later').onclick=()=>reorder(pos+1)
-  $('clockwise').onclick=()=>change(()=>rows[pos]={...current(),turn:(current().turn+90)%360})
-  $('discard').onclick=()=>change(()=>{
-    rows.splice(pos,1)
-    pos=Math.min(pos,rows.length-1)
-  })
-  $('undoPage').onclick=()=>{
-    const old=history.pop()
-    rows=old.rows
-    pos=old.pos
-    display()
-  }
   $('include').onclick=()=>{current().selected=!current().selected;controls()}
   $('allPages').onclick=()=>{
     const select=rows.some(r=>!r.selected)
@@ -224,7 +191,7 @@ export function workshop(offer){
   go.onclick=()=>{
     lock(true)
     go.textContent='Création du PDF…'
-    const plan=rows.filter(r=>mode!=='extract'||r.selected).map(({num,turn,mark})=>({num,turn,mark:mark&&{src:mark.src,...mark.draw}}))
+    const plan=rows.filter(r=>mode!=='extract'||r.selected).map(({num,mark})=>({num,mark:mark&&{src:mark.src,...mark.draw}}))
     let worker
     function finish(message){
       worker?.terminate()
@@ -252,18 +219,16 @@ export function workshop(offer){
     open(next){
       $('workshop').hidden=!modes[next]
       if(!modes[next]) return
-      if(doc) sessions.set(mode,{rows,pos,history,name:$('docName').value})
+      if(doc) sessions.set(mode,{rows,pos,name:$('docName').value})
       mode=next
       $('pageTool').textContent=modes[mode][0]
       $('pageHelp').textContent=modes[mode][1]
       $('inkTools').hidden=mode!=='sign'
       $('selectionTools').hidden=mode!=='extract'
-      $('pageActions').hidden=mode!=='edit'
       if(doc){
         const saved=sessions.get(mode)
-        rows=saved?.rows ?? Array.from({length:doc.numPages},(_,i)=>({num:i+1,turn:0}))
+        rows=saved?.rows ?? Array.from({length:doc.numPages},(_,i)=>({num:i+1}))
         pos=saved?.pos ?? 0
-        history=saved?.history ?? []
         $('docName').value=saved?.name ?? source.name.replace(/\.pdf$/i,'')+' - '+modes[mode][3]
         display()
       } else controls()

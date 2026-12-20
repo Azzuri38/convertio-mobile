@@ -33,7 +33,7 @@ with sync_playwright() as pw:
   with p.expect_download() as dl:p.click('#download')
   assert dl.value.suggested_filename=='Essai.pdf'
   dl.value.save_as('/tmp/demo.pdf')
-  p.click('text=Fermer')
+  p.click('dialog[open] form button')
   return fitz.open('/tmp/demo.pdf')
  d=export()
  assert len(d)==3

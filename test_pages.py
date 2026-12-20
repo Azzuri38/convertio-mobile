@@ -60,17 +60,7 @@ with TemporaryDirectory() as tmp,sync_playwright() as pw:
   pix=page.get_pixmap()
   assert min(pix.pixel(round(x*pix.width),round(y*pix.height)+dy)[0] for dy in range(-2,3))<120
  print('sign ok')
- open_tool('edit')
- p.click('#later')
- p.click('#clockwise')
- p.click('#discard')
- p.click('#undoPage')
- p.click('#newer')
- p.click('#discard')
- edited=export('edit.pdf')
- assert [page.get_text().strip() for page in edited]==['Page 2','Page 1','Page 4']
- assert edited[1].rotation==90
- print('edit ok')
+ assert p.locator('[data-tool=edit]').count()==0
  open_tool('extract')
  p.click('#include')
  p.select_option('#jump','2')

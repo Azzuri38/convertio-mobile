@@ -151,12 +151,12 @@ button:disabled{opacity:.55}
 #home .pair strong{font-size:clamp(15px,4.6vw,21px)}
 #home .pair span{font-size:clamp(12px,3.4vw,14px)}
 #home .pair i{margin-bottom:6px}
-#home .pair section:first-child{background-color:#408aff33}
+#home .pair section:first-child{grid-column:1/-1;background-color:#408aff33}
 #workshop section{padding:14px}
 #chooseDoc{width:100%;padding:6px 12px;overflow-wrap:anywhere}
 .line,#resizeInk{display:flex;align-items:center;justify-content:center;gap:7px;margin:12px auto}
 .line button{flex:1;margin:0;font-size:15px}
-#older,#newer,#undoPage{font-size:24px}
+#older,#newer{font-size:24px}
 #jump{max-width:64%;padding:10px;font-size:16px;border-radius:12px;background:#172941;color:white;border:var(--edge)}
 #surface{position:relative;margin:auto;background:white;max-width:100%;overflow:hidden}
 #pageCanvas{display:block;width:100%;height:auto}
