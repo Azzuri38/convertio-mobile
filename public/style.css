@@ -117,3 +117,4 @@ button:disabled{opacity:.55}
   .art:active img{transform:translateY(-4px) rotate(3deg)}
   @keyframes appear{from{opacity:0;transform:translateY(12px) scale(.98)}}
 }
+#version{display:block;color:var(--blue);font-size:12px;letter-spacing:.3px;font-weight:500;line-height:1.3}

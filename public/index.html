@@ -10,7 +10,7 @@
 <link rel="icon" href="192.png">
 <link rel="stylesheet" href="style.css">
 <body>
-<header><img src="192.png" width="36" alt="">Convertio <small><i data-icon="lock"></i>100 % local</small><button id="options" aria-label="Réglages"><i data-icon="quality"></i></button></header>
+<header><img src="192.png" width="36" alt=""><span>Convertio <span id="version">v2.0.1</span></span><small><i data-icon="lock"></i>100 % local</small><button id="options" aria-label="Réglages"><i data-icon="quality"></i></button></header>
 <main>
 <h1>Images en PDF</h1>
 <p>Une image par page · Format A4</p>
@@ -49,7 +49,7 @@
 <a id="download">Télécharger le PDF</a>
 <form method="dialog"><button>Fermer</button></form></dialog>
 <dialog id="prefs"><h2>Réglages</h2>
-<p>Convertio 2.0 · Traitement local</p>
+<p>Version installée <span id="installed"></span> · Traitement local</p>
 <label for="target">Poids maximal du PDF en Mo</label>
 <input id="target" type="text" inputmode="decimal" placeholder="Sans limite" maxlength="8">
 <p>Facultatif. La compression peut réduire la netteté. Videz le champ pour retirer la limite.</p>

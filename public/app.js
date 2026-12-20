@@ -1,6 +1,7 @@
 import {draw,encode} from './draw.js'
 import {documentPDF} from './pdf.js'
 const $ = s=>document.querySelector(s)
+document.querySelector("#installed").textContent = document.querySelector("#version").textContent
 const icons = {
   eye:'M2 12Q12 -3 22 12Q12 27 2 12 M15 12a3 3 0 1 1-6 0 3 3 0 1 1 6 0',
   crop:'M6 2v16h16M2 6h16v16',
