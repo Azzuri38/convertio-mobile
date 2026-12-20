@@ -44,6 +44,17 @@ with TemporaryDirectory() as tmp,sync_playwright() as pw:
  assert os.stat('out.pdf').st_size<os.stat('1.pdf').st_size*.8
  assert compact[0].get_text().strip()=='Texte 1'
  assert len(set(compact[0].get_pixmap().samples))>128
+ p.fill('#maxMB','0,3')
+ small=export('small.pdf')
+ assert os.stat('small.pdf').st_size<=300000
+ assert small[0].get_text().strip()=='Texte 1'
+ print('target',os.stat('small.pdf').st_size)
+ p.fill('#maxMB','0.01')
+ p.click('#run')
+ p.wait_for_selector('#pdfError:has-text("Limite impossible")')
+ p.once('dialog',lambda dialog:dialog.accept())
+ p.click('#restart')
+ assert not p.input_value('#maxMB') and p.is_disabled('#run')
  p.set_input_files('#pdfInput','locked.pdf')
  p.click('#run')
  p.wait_for_selector('#pdfError:not(:empty)')

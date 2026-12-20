@@ -113,10 +113,12 @@ function render(){
 }
 
 async function batch(list,process){
+  progress(0)
   $('#editor').disabled = $('#create').disabled = true
   const failures = []
   try {
     for(const [i,item] of list.entries()){
+      progress(i/list.length*100)
       $('#create span').textContent = 'Traitement '+(i+1)+' / '+list.length
       await new Promise(resolve=>setTimeout(resolve,12))
       try { await process(item,i) }
@@ -127,6 +129,7 @@ async function batch(list,process){
       }
     }
   } finally {
+    progress(failures.length?null:100)
     $('#error').textContent = failures.join(' ')
     $('#editor').disabled = false
     $('#create span').textContent = 'Créer le PDF'
@@ -191,7 +194,7 @@ let pendingReload = false
 
 function applyUpdate(){
   pendingReload = true
-  if(pages.active() || jobs.merge.length || jobs.shrink.length || target || items.length || $('#editor').disabled || $('#filename').value !== 'Document' || !$('[value="1"]').checked){
+  if($('#maxMB').value || pages.active() || jobs.merge.length || jobs.shrink.length || target || items.length || $('#editor').disabled || $('#filename').value !== 'Document' || !$('[value="1"]').checked){
     notice.textContent = 'Mise à jour prête. Terminez votre PDF puis fermez et rouvrez Convertio.'
     return
   }
@@ -219,11 +222,40 @@ function waitForActivation(worker){
 
 if(sw){
   sw.addEventListener('controllerchange',()=>{
-    if(initialController && sw.controller !== initialController && !update.disabled) applyUpdate()
+    if(initialController && sw.controller !== initialController && !update.disabled){
+      pendingReload=true
+      $('#upgrade').hidden=false
+    }
   })
   const registration = sw.register('./sw.js',{updateViaCache:'none'}).catch(()=>{
     notice.textContent = 'Installation impossible. Vérifiez votre connexion et rechargez la page.'
   })
+  registration.then(reg=>{
+    if(!reg) return
+    function watch(worker){
+      if(!worker || !reg.active) return
+      function check(){
+        if(worker.state==='installed') $('#upgrade').hidden=false
+      }
+      worker.addEventListener('statechange',check)
+      check()
+    }
+    watch(reg.waiting || reg.installing)
+    reg.addEventListener('updatefound',()=>watch(reg.installing))
+    let last = Date.now()
+    const check = ()=>{
+      if(document.hidden || !navigator.onLine || Date.now()-last<60000) return
+      last=Date.now()
+      reg.update().catch(()=>{})
+    }
+    document.addEventListener('visibilitychange',check)
+    window.addEventListener('online',()=>{last=0;check()})
+    setInterval(check,3600000)
+  })
+  $('#upgrade').onclick=()=>{
+    $('#options').click()
+    update.click()
+  }
   update.onclick = async ()=>{
     if(pendingReload) return applyUpdate()
     update.disabled = true
@@ -403,12 +435,12 @@ function sizeOf(bytes){
   const mb = bytes>=1e6
   return (bytes/(mb?1e6:1000)).toLocaleString('fr',{maximumFractionDigits:2})+(mb?' Mo':' Ko')
 }
-const pages = workshop(offer)
+const pages = workshop(offer,progress)
 function navigate(next){
   pages.open(next)
   tool = next
   $('#home').hidden = tool!=='home'
-  $('#back').hidden = tool==='home'
+  $('#toolbar').hidden = tool==='home'
   $('#images').hidden = tool!=='images'
   $('#documents').hidden = !jobs[tool]
   if(jobs[tool]){
@@ -416,7 +448,7 @@ function navigate(next){
     $('#toolTitle').textContent = merge?'Fusionner des PDF':'Compresser un PDF'
     $('#hint').textContent = merge?'Ajoutez au moins deux PDF dans l’ordre souhaité.':'Choisissez un PDF pour réduire sa taille.'
     $('#warning').textContent = merge?'Les signets et les liens internes peuvent être perdus.':'Les photos peuvent perdre en netteté.'
-    $('#levelLabel').hidden = merge
+    $('#shrinkPrefs').hidden = merge
     picker.multiple = merge
     output.value = names[tool]
     showFiles()
@@ -475,6 +507,18 @@ function showFiles(){
 }
 run.onclick = ()=>{
   const files = jobs[tool], merge = tool==='merge'
+  const max = $('#maxMB')
+  const value = merge ? '' : max.value.trim().replace(',','.')
+  if(value && (!/^\d*\.?\d+$/.test(value) || +value<.01 || +value>1000)){
+    max.setCustomValidity('Indiquez un nombre entre 0,01 et 1 000 Mo.')
+    return max.reportValidity()
+  }
+  const ceiling = Math.floor(Number(value)*1e6)
+  if(ceiling && files[0].size<=ceiling){
+    $('#pdfError').textContent = 'Votre PDF respecte déjà cette limite. Vous pouvez conserver l’original.'
+    return
+  }
+  progress(0)
   const caption = run.textContent
   const error = $('#pdfError')
   error.textContent = ''
@@ -482,6 +526,7 @@ run.onclick = ()=>{
   run.textContent = 'Préparation…'
   let task
   function finish(message=''){
+    progress(message?null:100)
     task?.terminate()
     run.disabled = $('#back').disabled = $('#pdfControls').disabled = false
     run.textContent = caption
@@ -493,19 +538,78 @@ run.onclick = ()=>{
     task = new Worker('./documents.js')
     task.onerror = task.onmessageerror = failure
     task.onmessage = ({data})=>{
-      if(data.progress){
-        run.textContent = 'Traitement · '+data.progress
+      if(data.progress!=null){
+        progress(data.progress)
+        run.textContent = 'Traitement · '+data.progress+' %'
         return
       }
       if(data.error) return finish(data.error)
       const name = output.value.trim().replace(/\.pdf$/i,'').replace(/[\\/:*?"<>|]/g,'-') || 'Document'
       const file = new File([data.bytes],name+'.pdf',{type:'application/pdf'})
+      if(ceiling && file.size>ceiling)
+        return finish('Limite impossible à atteindre. Plus petit résultat : '+sizeOf(Math.min(files[0].size,file.size))+'. Augmentez la limite ou videz le champ.')
       if(!merge && file.size>=files[0].size)
         return finish('Aucun gain de taille. Votre original reste intact. Essayez une compression plus forte si possible.')
       const summary = merge ? data.pages+' pages' : 'Original de '+sizeOf(files[0].size)+' · gain de '+sizeOf(files[0].size-file.size)
       finish()
       offer(file,0,' · '+summary)
     }
-    task.postMessage({files,merge,level:$('#level').selectedIndex})
+    task.postMessage({files,merge,ceiling,level:$('#level').selectedIndex})
   } catch { failure() }
+}
+
+const appearance = $('#theme'), systemDark = matchMedia('(prefers-color-scheme: dark)')
+function setTheme(){
+  const light=appearance.value==='auto' ? !systemDark.matches : appearance.value==='light'
+  document.documentElement.dataset.theme=light?'light':'dark'
+  $('meta[name=theme-color]').content=light?'#e7f1ff':'#0a0e16'
+}
+try {
+  const saved=localStorage.getItem('convertio.appearance')
+  if(['auto','light','dark'].includes(saved)) appearance.value=saved
+} catch {}
+appearance.onchange=()=>{
+  setTheme()
+  try {localStorage.setItem('convertio.appearance',appearance.value)} catch {}
+}
+systemDark.addEventListener('change',setTheme)
+setTheme()
+$('#maxMB').oninput=e=>e.target.setCustomValidity('')
+
+let hideProgress
+function progress(value){
+  clearTimeout(hideProgress)
+  const meter=$('#meter')
+  const running=value!==null && value<100
+  $('#restart').disabled=$('#back').disabled=running
+  meter.hidden=value===null
+  if(value===null) return
+  const n=Math.min(100,Math.floor(value))
+  $('#meter progress').value=n
+  $('#meter span').textContent=n+' %'
+  if(!running) hideProgress=setTimeout(()=>meter.hidden=true,650)
+}
+$('#restart').onclick=()=>{
+  if(pages.busy() || !confirm('Recommencer cet outil et effacer sa sélection ? Les fichiers originaux restent intacts.')) return
+  if(tool==='sign') pages.clear()
+  else if(tool==='images'){
+    for(const item of items) release(item.thumb)
+    items.length=0
+    target=0
+    $('#compress').textContent='Poids cible'
+    $('#filename').value='Document'
+    $('input[name=q][value="1"]').checked=true
+    $('#error').textContent=''
+    render()
+  } else {
+    jobs[tool]=[]
+    output.value=names[tool]=tool==='merge'?'Fusion':'Document compressé'
+    if(tool==='shrink'){
+      $('#maxMB').value=''
+      $('#maxMB').setCustomValidity('')
+      $('#level').selectedIndex=1
+    }
+    showFiles()
+  }
+  scrollTo(0,0)
 }

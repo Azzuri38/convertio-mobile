@@ -3,11 +3,12 @@ importScripts('./pdf-lib.min.js')
 const {PDFDocument,PDFName,PDFRawStream} = PDFLib
 const key = PDFName.of
 
-async function optimize(doc,level){
-  const [limit,quality] = [[2400,.86],[1600,.7],[1100,.52]][level]
+const report = n=>postMessage({progress:Math.floor(n)})
+async function optimize(doc,level,onStep){
+  const [limit,quality] = [[2400,.86],[1600,.7],[1100,.52],[820,.43],[580,.35],[360,.29]][level]
   const streams = doc.context.enumerateIndirectObjects().filter(([,obj])=>obj instanceof PDFRawStream)
   for(const [index,[ref,obj]] of streams.entries()){
-    if(index%20===0) postMessage({progress:Math.round(index/streams.length*100)+' %'})
+    if(index%20===0) onStep(index/streams.length)
     const dict = obj.dict
     const get = name=>dict.lookup(key(name))
     const bytes = obj.contents
@@ -45,13 +46,13 @@ async function optimize(doc,level){
   }
 }
 
-self.onmessage = async ({data:{files,merge,level,plan}})=>{
+self.onmessage = async ({data:{files,merge,level,plan,ceiling}})=>{
   let name = ''
   try {
     let output = merge ? await PDFDocument.create() : null
     for(const [i,file] of files.entries()){
       name = file.name
-      postMessage({progress:(i+1)+' / '+files.length})
+      report(3+85*i/files.length)
       const doc = await PDFDocument.load(await file.arrayBuffer(),{updateMetadata:false})
       if(!doc.getPageCount()) throw Error()
       if(doc.catalog.has(key('AcroForm')) || doc.catalog.has(key('Perms'))){
@@ -62,6 +63,7 @@ self.onmessage = async ({data:{files,merge,level,plan}})=>{
         output = await PDFDocument.create()
         const pages = await output.copyPages(doc,plan.map(row=>row.num-1))
         for(const [index,page] of pages.entries()){
+          if(index%5===0) report(20+68*index/pages.length)
           const {mark} = plan[index]
           if(mark){
             const {src,angle,...dimensions} = mark
@@ -73,10 +75,24 @@ self.onmessage = async ({data:{files,merge,level,plan}})=>{
         const pages = await output.copyPages(doc,doc.getPageIndices())
         for(const page of pages) output.addPage(page)
       } else {
-        output = doc
-        await optimize(doc,level)
+        // Each pass starts from the original to avoid repeated JPEG degradation.
+        let best
+        const passes=ceiling ? 6-level : 1
+        for(let pass=0;pass<passes;pass++){
+          const candidate=pass===0 ? doc : await PDFDocument.load(await file.arrayBuffer(),{updateMetadata:false})
+          const step=f=>report(6+90*(pass+f)/passes)
+          step(0)
+          await optimize(candidate,level+pass,f=>step(.85*f))
+          step(.9)
+          const bytes=await candidate.save({useObjectStreams:true})
+          if(!best || bytes.length<best.length) best=bytes
+          if(!ceiling || best.length<=ceiling) break
+        }
+        postMessage({bytes:best,pages:doc.getPageCount()},[best.buffer])
+        return
       }
     }
+    report(95)
     const bytes = await output.save({useObjectStreams:true})
     postMessage({bytes,pages:output.getPageCount()},[bytes.buffer])
   } catch(e){

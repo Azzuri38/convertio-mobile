@@ -10,7 +10,8 @@
 <link rel="icon" href="192.png">
 <link rel="stylesheet" href="style.css">
 <body>
-<header><img src="192.png" width="36" alt=""><span>Convertio <span id="version">v2.2.2</span></span><small><i data-icon="lock"></i>100 % local</small><button id="options" aria-label="Réglages"><i data-icon="quality"></i></button></header>
+<header><img src="192.png" width="36" alt=""><span>Convertio <span id="version">v2.3.0</span></span><small><i data-icon="lock"></i>100 % local</small><button id="options" aria-label="Réglages"><i data-icon="quality"></i></button></header>
+<button id="upgrade" hidden>Nouvelle version disponible · Mettre à jour</button>
 <main>
 <div id="home">
 <h1>Vos outils PDF</h1>
@@ -21,7 +22,8 @@
 <section><button data-tool="merge"><i data-icon="merge"></i><strong>Fusionner</strong><span>Réunir plusieurs PDF</span></button></section>
 <section><button data-tool="shrink"><i data-icon="shrink"></i><strong>Compresser</strong><span>Alléger un PDF</span></button></section>
 </div></div>
-<button hidden id="back"><i data-icon="arrow"></i>Accueil</button>
+<div id="toolbar" hidden><button id="back"><i data-icon="arrow"></i>Accueil</button><button id="restart"><i data-icon="refresh"></i>Recommencer</button></div>
+<div id="meter" hidden><progress max="100" aria-label="Progression"></progress><span></span></div>
 <div id="images" hidden>
 <h1>Images en PDF</h1>
 <p>Une image par page · Format A4</p>
@@ -65,7 +67,10 @@
 </section>
 <section class="settings">
 <div class="name"><i data-icon="doc"></i><label for="output">Nom</label><input id="output" maxlength="96" placeholder="Document"><span>.pdf</span></div>
+<div id="shrinkPrefs">
+<label class="prefRow">Poids maximal<input id="maxMB" inputmode="decimal" maxlength="8" placeholder="Sans limite"> Mo</label>
 <label id="levelLabel">Compression<select id="level"><option>Douce</option><option selected>Standard</option><option>Forte</option></select></label>
+<p class="fine">Avec une limite, la compression augmente si nécessaire. Les images peuvent perdre en netteté.</p></div>
 </section>
 <p class="fine">Utilisez des PDF sans mot de passe, formulaire ni signature. <span id="warning"></span></p>
 </fieldset>
@@ -96,6 +101,7 @@
 <form method="dialog"><button>Fermer</button></form></dialog>
 <dialog id="prefs"><h2>Réglages</h2>
 <p>Version installée <span id="installed"></span> · Traitement local</p>
+<label class="prefRow">Apparence<select id="theme"><option value="auto">Automatique</option><option value="light">Clair</option><option value="dark">Sombre</option></select></label>
 <div id="imagePrefs">
 <label for="target">Poids maximal du PDF en Mo</label>
 <input id="target" type="text" inputmode="decimal" placeholder="Sans limite" maxlength="8">

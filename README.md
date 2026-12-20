@@ -80,3 +80,13 @@ La fermeture du document efface les signatures en cours après confirmation. Le 
 L’aperçu local utilise PDF.js 4.10.38 (distribution legacy, licence Apache 2.0 dans public/PDFJS-LICENSE). Le cache hors ligne inclut le lecteur et son worker. Certaines polices ou écritures peuvent s’afficher différemment selon les ressources intégrées au document et le navigateur.
 
 Lancer `python3 test_pages.py` dans les conditions indiquées plus haut. Test Chromium hors ligne avec tracé et déplacement au pointeur, contrôle indépendant du rendu des signatures sur quatre orientations et zone recadrée. Restent à valider sur iPhone la précision tactile, le partage et la mémoire disponible pour les gros PDF.
+
+## Convertio 2.3.0
+
+- L’accueil conserve quatre outils. Dans les réglages, choisir Automatique (suit le système), Clair ou Sombre. L’apparence s’applique immédiatement et reste sur cet appareil si le stockage local est disponible. Les transitions respectent la réduction des animations du système.
+- **Recommencer** réinitialise uniquement l’outil ouvert après confirmation. Les originaux et les sélections des autres outils sont préservés.
+- La barre indique la progression par étapes de traitement, pas une estimation du temps restant. La durée d’une étape dépend du nombre de pages et du contenu.
+- Dans **Compresser**, laisser le poids maximal vide pour utiliser le niveau choisi ou saisir une limite en Mo (0,01 à 1 000, virgule acceptée). Si nécessaire, plusieurs essais repartent du fichier source avec une compression croissante. Les photos peuvent perdre en netteté. Les PDF riches en texte, en graphiques ou en images incompatibles ne peuvent pas toujours atteindre le seuil. La taille réelle est vérifiée avant de proposer le résultat. Si le fichier est déjà sous le seuil ou si la limite est impossible, un message explique le résultat.
+- Le navigateur vérifie le service worker à l’ouverture. L’app vérifie aussi au retour du réseau, au retour au premier plan après une minute et toutes les heures au premier plan. Une nouvelle version disponible est signalée dans l’app. Toucher la bannière pour l’appliquer. Si un document est en cours, terminer et enregistrer avant de fermer et rouvrir l’app.
+
+Depuis la racine, lancer `python3 test_release.py` pour simuler une mise à jour sur un serveur temporaire et tester les thèmes, la progression et la remise à zéro. Le test `test_documents.py` vérifie également les limites de poids. Les essais Chromium ne remplacent pas une vérification sur Safari iPhone installé.

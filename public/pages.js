@@ -1,7 +1,7 @@
 const $ = id=>document.getElementById(id)
 const clamp = (x,max)=>Math.min(max,Math.max(0,x))
 
-export function workshop(offer){
+export function workshop(offer,progress){
   let source, doc, rows=[], pos=0, viewport, busy=false
   const screen=$('pageCanvas'), stage=$('surface'), stamp=$('stamp'), status=$('workStatus')
   const go=$('exportPages'), jump=$('jump'), pad=$('pad'), ink=$('ink')
@@ -172,12 +172,14 @@ export function workshop(offer){
   }
 
   go.onclick=()=>{
+    progress(0)
     lock(true)
     go.textContent='Création du PDF…'
     const plan=rows.map(({num,mark})=>({num,mark:mark&&{src:mark.src,...mark.draw}}))
     let worker
     function finish(message){
       worker?.terminate()
+      progress(message?null:100)
       lock(false)
       controls()
       status.textContent=message
@@ -187,7 +189,7 @@ export function workshop(offer){
       worker=new Worker('./documents.js')
       worker.onerror=worker.onmessageerror=fail
       worker.onmessage=({data})=>{
-        if(data.progress) return
+        if(data.progress!=null) return progress(data.progress)
         if(data.error) return finish(data.error)
         const name=$('docName').value.trim().replace(/\.pdf$/i,'').replace(/[\\/:*?"<>|]/g,'-')||'Document'
         finish('')
@@ -198,6 +200,7 @@ export function workshop(offer){
   }
 
   return {
+    busy:()=>busy, clear:releaseSource,
     active:()=>busy||!!source,
     open(next){
       $('workshop').hidden=next!=='sign'
