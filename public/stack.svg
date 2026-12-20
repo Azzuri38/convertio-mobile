@@ -1,0 +1,24 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="260" height="164" viewBox="0 0 260 164">
+<defs>
+<linearGradient id="glass" x2=".8" y2="1"><stop stop-color="#fff" stop-opacity=".65"/><stop offset=".45" stop-color="#a1caff" stop-opacity=".22"/><stop offset="1" stop-color="#9ebfff" stop-opacity=".52"/></linearGradient>
+<linearGradient id="sky" x2=".2" y2="1"><stop stop-color="#244ca0"/><stop offset=".53" stop-color="#7ebcff"/><stop offset="1" stop-color="#fff"/></linearGradient>
+<linearGradient id="hill" x2=".4" y2="1"><stop stop-color="#549dfc"/><stop offset="1" stop-color="#112555"/></linearGradient>
+<rect id="card" x="60" y="29" width="140" height="105" rx="18" fill="url(#glass)" stroke="#daedff" stroke-opacity=".85"/>
+<clipPath id="frame"><rect x="67" y="36" width="126" height="91" rx="12"/></clipPath>
+</defs>
+<use href="#card" transform="translate(-19 -6) rotate(-17 130 82)"/>
+<use href="#card" transform="translate(21 -5) rotate(16 130 82)"/>
+<g transform="translate(0 6) rotate(-5 130 82)">
+<use href="#card"/>
+<g clip-path="url(#frame)">
+<path fill="url(#sky)" d="M66 35H194V128H66z"/>
+<circle cx="102" cy="65" r="13" fill="#effaff"/>
+<path fill="#c6e4ff" d="M63 104L97 85L104 88L127 70L140 79L164 58L194 77V130H63"/>
+<path fill="#77acf3" d="M61 114L112 89L127 70L122 86L139 80L164 58L154 81L170 72L195 88V134H61"/>
+<path fill="url(#hill)" d="M60 86Q78 83 105 99T195 108V130H60"/>
+<path fill="url(#hill)" d="M64 130Q105 107 135 100T196 76V130"/>
+<path fill="#122d60" d="M98 130Q138 117 165 114T196 104V130"/>
+</g></g>
+<circle cx="192" cy="123" r="22" fill="#3183fc" stroke="#abd9ff"/>
+<path stroke="white" stroke-width="2.8" stroke-linecap="round" d="M183 123h18m-9-9v18"/>
+</svg>

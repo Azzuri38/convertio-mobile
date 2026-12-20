@@ -2,6 +2,9 @@ import {draw} from './draw.js'
 import {documentPDF} from './pdf.js'
 const $ = s=>document.querySelector(s)
 const icons = {
+  arrow:'M4 12h16m-7-7 7 7-7 7',
+  quality:'M3 7h3m4 0h11M3 17h11m4 0h3 M10 7a2 2 0 1 1-4 0 2 2 0 1 1 4 0 M18 17a2 2 0 1 1-4 0 2 2 0 1 1 4 0',
+  done:'M5 12l5 5L20 6',
   lock:'M5 10h14v11H5z M8 10V7a4 4 0 0 1 8 0v3 M12 14v3',
   photo:'M3 3h18v18H3z M3 17l5-5 4 4 5-6 4 5 M9 8a1 1 0 1 1-2 0 1 1 0 1 1 2 0',
   folder:'M2 5h8l2 3h10v12H2z M2 10h20',
@@ -55,6 +58,11 @@ async function raster({file,turn},[limit,quality]){
 function render(){
   const pages = $('#pages')
   pages.replaceChildren()
+  if(items.length){
+    const heading = document.createElement('h2')
+    heading.textContent = items.length + (items.length===1?' page':' pages')
+    pages.append(heading)
+  }
   $('#empty').hidden = !!items.length
   $('#create').disabled = !items.length
   items.forEach((item,i)=>{
@@ -108,6 +116,8 @@ async function batch(list,process){
 document.querySelectorAll('[data-source]').forEach(button=>{
   const input = $('#'+button.dataset.source)
   button.onclick = ()=>input.click()
+})
+document.querySelectorAll('input[type=file]').forEach(input=>{
   input.onchange = ()=>{
     const list = Array.from(input.files,file=>({file,turn:0}))
     input.value = ''
