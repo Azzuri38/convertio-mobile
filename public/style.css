@@ -216,3 +216,7 @@ footer{pointer-events:none}footer button{pointer-events:auto}html{scroll-padding
 header img{width:38px;box-shadow:0 3px 12px #1667c633}
 header>span{font-size:23px;line-height:1.04}
 #home h1{margin-top:clamp(24px,6svh,62px);line-height:1.03;letter-spacing:-.055em}
+#fallback p{margin:16px 0;font-size:15px}
+#fallback label{display:block;padding:10px}
+#maximum{background:#1769eb;color:white;padding:0 12px}
+#gray{accent-color:#287fff;width:18px;height:18px;vertical-align:middle}

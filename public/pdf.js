@@ -21,12 +21,12 @@ export function documentPDF(count) {
   const ids = Array.from({length:count},(_,i)=>3+3*i)
   object(2,'/Type /Pages /Count '+count+' /Kids ['+ids.map(id=>id+' 0 R').join(' ')+']')
   return {
-    add(index,{blob,width,height}) {
+    add(index,{blob,width,height},pw=595.28,ph=841.89) {
       const id = ids[index]
-      const scale = Math.min(595.28/width,841.89/height)
+      const scale = Math.min(pw/width,ph/height)
       const w = width*scale, h = height*scale
-      const matrix = [w,0,0,h,(595.28-w)/2,(841.89-h)/2].map(n=>n.toFixed(5)).join(' ')
-      object(id,'/Type /Page /Parent 2 0 R /MediaBox [0 0 595.28 841.89] /Resources << /XObject << /Im '+(id+1)+' 0 R >> >> /Contents '+(id+2)+' 0 R')
+      const matrix = [w,0,0,h,(pw-w)/2,(ph-h)/2].map(n=>n.toFixed(5)).join(' ')
+      object(id,'/Type /Page /Parent 2 0 R /MediaBox [0 0 '+pw+' '+ph+'] /Resources << /XObject << /Im '+(id+1)+' 0 R >> >> /Contents '+(id+2)+' 0 R')
       object(id+1,'/Type /XObject /Subtype /Image /Width '+width+' /Height '+height+' /ColorSpace /DeviceRGB /BitsPerComponent 8 /Filter /DCTDecode',blob)
       object(id+2,'',new Blob(['q '+matrix+' cm /Im Do Q']))
     },

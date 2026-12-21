@@ -96,3 +96,13 @@ Depuis la racine, lancer `python3 test_release.py` pour simuler une mise à jour
 Convertio devient Forma. L’adresse de lancement et le dépôt restent identiques. La préférence d’apparence existante est conservée. Le logo sans lettre représente deux feuilles translucides. L’accueil apparaît directement, sans animation de démarrage.
 
 Sur iPhone, mettre à jour depuis les réglages. Si iOS conserve l’ancien nom ou l’ancienne icône sur l’écran d’accueil, enregistrer les documents en cours, puis ajouter Forma depuis Safari via Partager et Sur l’écran d’accueil. Vérifier la nouvelle icône avant de retirer l’ancienne.
+
+## Forma 2.4.3
+
+Dans **Compresser**, saisir par exemple **4,00** pour limiter la sortie à 4 000 000 octets. Avec une limite, Forma commence par les réglages les plus doux, indépendamment du niveau manuel. Le traitement conserve le texte et prend aussi en charge certaines images RVB 8 bits FlateDecode sans masque ni prédicteur, jusqu’à 8 millions de pixels.
+
+Si la limite reste dépassée ou si le fichier ne diminue pas, choisir le meilleur fichier disponible ou essayer la **compression maximale**. L’option niveaux de gris est facultative. Ce mode utilise PDF.js en local pour rendre les pages une par une puis recréer un PDF JPEG. Les dimensions visibles et l’orientation sont conservées. Le texte ne sera plus sélectionnable, les liens seront inactifs et le rendu pourra perdre des détails. Vérifier les pages avant de partager. Les originaux ne sont pas modifiés.
+
+Le poids demandé reste un objectif. Si la limite est dépassée, Forma le signale et permet de récupérer le fichier le plus léger, y compris l’original si aucun essai ne l’améliore.
+
+Avec le serveur local lancé, exécuter `python3 test_compression.py`. Ce test utilise deux PDF synthétiques de 4 820 000 octets avec réseau coupé, contrôle le seuil de 4 000 000 octets et vérifie aussi la récupération avec une limite de 10 Ko.

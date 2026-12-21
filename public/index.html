@@ -11,7 +11,7 @@
 <link rel="icon" href="forma-192.png">
 <link rel="stylesheet" href="style.css">
 <body>
-<header><img src="forma-192.png" width="36" alt=""><span>Forma <span id="version">v2.4.2</span></span><small><i data-icon="lock"></i>100 % local</small><button id="options" aria-label="Réglages"><i data-icon="quality"></i></button></header>
+<header><img src="forma-192.png" width="36" alt=""><span>Forma <span id="version">v2.4.3</span></span><small><i data-icon="lock"></i>100 % local</small><button id="options" aria-label="Réglages"><i data-icon="quality"></i></button></header>
 <button id="upgrade" hidden>Nouvelle version disponible · Mettre à jour</button>
 <main>
 <div id="home">
@@ -100,6 +100,14 @@
 <button id="share">Partager ou enregistrer</button>
 <a id="download">Télécharger le PDF</a>
 <form method="dialog"><button>Fermer</button></form></dialog>
+<dialog id="fallback" aria-labelledby="fallbackTitle">
+<h2 id="fallbackTitle">Limite non atteinte</h2>
+<p id="bestSize"></p>
+<button id="keepBest">Télécharger le meilleur résultat</button>
+<p>La compression maximale transforme chaque page en image. Le texte ne sera plus sélectionnable, les liens seront inactifs et les détails peuvent perdre en netteté.</p>
+<label><input type="checkbox" id="gray"> Niveaux de gris</label>
+<button id="maximum">Essayer la compression maximale</button>
+<form method="dialog"><button>Annuler</button></form></dialog>
 <dialog id="prefs"><h2>Réglages</h2>
 <p>Version installée <span id="installed"></span> · Traitement local</p>
 <label class="prefRow">Apparence<select id="theme"><option value="auto">Automatique</option><option value="light">Clair</option><option value="dark">Sombre</option></select></label>

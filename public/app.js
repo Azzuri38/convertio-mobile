@@ -546,10 +546,11 @@ run.onclick = ()=>{
       if(data.error) return finish(data.error)
       const name = output.value.trim().replace(/\.pdf$/i,'').replace(/[\\/:*?"<>|]/g,'-') || 'Document'
       const file = new File([data.bytes],name+'.pdf',{type:'application/pdf'})
-      if(ceiling && file.size>ceiling)
-        return finish('Limite impossible à atteindre. Plus petit résultat : '+sizeOf(Math.min(files[0].size,file.size))+'. Augmentez la limite ou videz le champ.')
-      if(!merge && file.size>=files[0].size)
-        return finish('Aucun gain de taille. Votre original reste intact. Essayez une compression plus forte si possible.')
+      if(!merge && ((ceiling && file.size>ceiling) || file.size>=files[0].size)){
+        finish()
+        compressionOptions(files[0],file,ceiling)
+        return
+      }
       const summary = merge ? data.pages+' pages' : 'Original de '+sizeOf(files[0].size)+' · gain de '+sizeOf(files[0].size-file.size)
       finish()
       offer(file,0,' · '+summary)
@@ -612,4 +613,52 @@ $('#restart').onclick=()=>{
     showFiles()
   }
   scrollTo(0,0)
+}
+
+function compressionOptions(original,candidate,ceiling,attempted=false,failed=false){
+  const dialog=$('#fallback')
+  const smaller=candidate.size<original.size
+  const best=smaller?candidate:original
+  const exact=file=>file.size.toLocaleString('fr')+' octets'
+  $('#fallbackTitle').textContent=failed?'Conversion en images impossible':ceiling?'Limite non atteinte':'Aucun gain de taille'
+  $('#bestSize').textContent=(smaller?'Meilleur résultat · ':'Original inchangé · ')+sizeOf(best.size)+' ('+exact(best)+')'+
+    (ceiling?' pour une limite de '+sizeOf(ceiling):'')
+  const keep=$('#keepBest')
+  keep.textContent=smaller?'Récupérer le meilleur résultat':'Récupérer l’original'
+  keep.onclick=()=>{
+    dialog.close()
+    offer(best,0,ceiling?' · Limite dépassée':' · Original')
+  }
+  const gray=$('#gray')
+  if(!attempted) gray.checked=false
+  $('#maximum').onclick=async ()=>{
+    const grayscale=gray.checked
+    dialog.close()
+    const caption=run.textContent
+    run.disabled=$('#pdfControls').disabled=true
+    run.textContent='Compression maximale…'
+    progress(0)
+    let flat
+    try {
+      const {flatten}=await import('./maximum.js')
+      flat=await flatten(original,candidate.name,ceiling||Math.floor(original.size*.65),grayscale,progress)
+    } catch {
+      compressionOptions(original,candidate,ceiling,true,true)
+      return
+    } finally {
+      progress(flat?100:null)
+      run.disabled=$('#pdfControls').disabled=false
+      run.textContent=caption
+    }
+    if(flat.size<original.size && (!ceiling || flat.size<=ceiling)){
+      offer(flat,0,' · Pages converties en images. Vérifiez la lisibilité avant enregistrement.')
+    } else {
+      compressionOptions(original,flat.size<candidate.size?flat:candidate,ceiling,true)
+    }
+  }
+  dialog.onclose=()=>{
+    keep.onclick=null
+    $('#maximum').onclick=null
+  }
+  dialog.showModal()
 }
